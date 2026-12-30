@@ -44,7 +44,7 @@ print(f"CSS: {len(c.css()) / 1e6:.1f} MB, {c.multiplications} multiplications")
 s = onnxruntime.InferenceSession(model)
 ref = np.array([s.run(None, {"Input3": r.reshape(1, 1, 28, 28).astype(np.float32)})[0].argmax() for r in x])
 start = time.time()
-with browser.chrome() as b:
+with browser.open_browser() as b:
     got = browser.run(b, c, x)["class"]
 print(f"{n} images in {time.time() - start:.0f} s\nONNX Runtime: {np.mean(ref == y):.2%}\n"
       f"CSS in Chrome: {np.mean(got == y):.2%}\nSame digit: {np.sum(got == ref)} of {n}")

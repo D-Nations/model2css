@@ -17,6 +17,7 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from model2css import Category, Unsupported, compile_model
 from model2css import browser as chrome
+from model2css.graph import threshold
 
 warnings.filterwarnings("ignore", module="sklearn")
 
@@ -123,3 +124,20 @@ def test_two_models_on_one_page(browser):
     shared = {line.split("{")[0] for line in a.css().splitlines() if line.startswith("@property")}
     assert not shared & {line.split("{")[0] for line in b.css().splitlines()}
     np.testing.assert_array_equal(chrome.run(browser, a, x[::9])["class"], model.predict(x[::9]))
+
+
+@pytest.mark.parametrize("single", [True, False])
+def test_threshold(single):
+    """For inputs with 6 digits, the new limit gives the same decision with float32 and with float64."""
+    rng = np.random.default_rng(2)
+    kind = np.float32 if single else np.float64
+    x = [float(f"{v:.5e}") for v in rng.normal(size=300) * 10.0 ** rng.integers(-4, 6, 300)]
+    x += [1.8, .1, .7, 10, -10, -9.99999, 9.99999, 1, -1, 100000, 999999, 0]
+    for v in x:
+        for t in (float(np.float32(v)), float(np.nextafter(np.float32(v), np.float32(9e9))), v,
+                  float(np.nextafter(np.float32(v), np.float32(-9e9)))):
+            step = 10.0 ** (np.floor(np.log10(abs(v))) - 5) if v else 1e-9
+            for near in (v, float(f"{v + step:.5e}"), float(f"{v - step:.5e}")):
+                limit = threshold(t, single)
+                assert (near <= limit) == (float(kind(near)) <= t), (near, t)
+                assert (np.float32(near) <= np.float32(limit)) == (float(kind(near)) <= t), (near, t)

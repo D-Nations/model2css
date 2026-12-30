@@ -103,3 +103,53 @@ def test_unsupported(tmp_path):
     path = build(tmp_path / "m.onnx", (4,), [("Add", ["x", "x"], {})], {})
     with pytest.raises(Unsupported, match="class names"):
         compile_model(path, classes=["a", "b"])
+
+
+def test_actions(browser, tmp_path):
+    """A part of a game agent: two inputs, a fixed mask, a random output that we do not use, and ArgMax."""
+    path = tmp_path / "m.onnx"
+    info = helper.make_tensor_value_info
+    nodes = [
+        ("Concat", ["a", "b"], "c", dict(axis=1)), ("Gemm", ["c", "w", "k"], "d", dict(transB=1)),
+        ("Sigmoid", ["d"], "e", {}), ("Mul", ["d", "e"], "f", {}), ("Elu", ["f"], "g", {}), ("Selu", ["g"], "h", {}),
+        ("Slice", ["mask", "s0", "s1", "s2"], "i", {}), ("Mul", ["h", "i"], "j", {}), ("Softmax", ["j"], "l", dict(axis=1)),
+        ("Log", ["l"], "m", {}), ("Multinomial", ["m"], "random", {}), ("ArgMax", ["m"], "n", dict(axis=1)),
+        ("ArgMax", ["f"], "o", dict(axis=1)), ("Cast", ["n"], "p", dict(to=1)), ("Cast", ["o"], "q", dict(to=1)),
+        ("Concat", ["p", "q"], "best", dict(axis=1))]
+    graph = helper.make_graph(
+        [helper.make_node(op, i, [o], **a) for op, i, o, a in nodes], "g",
+        [info("a", 1, ["n", 3]), info("b", 1, ["n", 2]), info("mask", 1, ["n", 6])],
+        [info("random", 6, None), info("best", 1, None)],
+        [numpy_helper.from_array(v, k) for k, v in dict(
+            w=w(4, 5), k=w(4), s0=np.array([1]), s1=np.array([5]), s2=np.array([1])).items()])
+    onnx.save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)], ir_version=9), path)
+    x = w(30, 5).round(4)
+    with pytest.raises(Unsupported, match="random, best"):
+        compile_model(path)
+    out = chrome.run(browser, compile_model(path, output="best", fixed={"mask": 1}), x)
+    want = onnxruntime.InferenceSession(path).run(
+        ["best"], {"a": x[:, :3], "b": x[:, 3:], "mask": np.ones((30, 6), np.float32)})[0]
+    np.testing.assert_array_equal(np.stack([out["y0"], out["y1"]], 1), want)
+
+
+@pytest.mark.parametrize("kind", ["tree", "forest", "boosting", "logistic", "regression"])
+def test_from_sklearn(browser, tmp_path, kind):
+    """The ai.onnx.ml operators, from skl2onnx."""
+    from skl2onnx import to_onnx
+    from sklearn import datasets, ensemble, linear_model, pipeline, preprocessing, tree
+    x, y = datasets.load_iris(return_X_y=True)
+    model = {"tree": tree.DecisionTreeClassifier(random_state=0),
+             "forest": ensemble.RandomForestClassifier(9, random_state=0),
+             "boosting": ensemble.GradientBoostingClassifier(n_estimators=5, random_state=0),
+             "logistic": pipeline.make_pipeline(preprocessing.StandardScaler(), linear_model.LogisticRegression()),
+             "regression": ensemble.RandomForestRegressor(9, random_state=0)}[kind].fit(x[::2], y[::2])
+    path = tmp_path / "m.onnx"
+    path.write_bytes(to_onnx(model, x[:1].astype(np.float32), target_opset=17).SerializeToString())
+    x = x[1::4]
+    c = compile_model(path)
+    out = chrome.run(browser, c, x)
+    if kind == "regression":
+        np.testing.assert_allclose(out["y"], model.predict(x), atol=2e-5)
+    else:
+        np.testing.assert_allclose(np.stack([out[f"p{i}"] for i in range(3)], 1), model.predict_proba(x), atol=2e-5)
+        assert c.graph.classes == ["0", "1", "2"]

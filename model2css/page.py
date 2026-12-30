@@ -2,7 +2,9 @@
 
 CSS cannot read the value of a slider. But it can read the position of the slider thumb:
 the thumb is a view timeline, and an animation on that timeline changes --x0 from the
-maximum to the minimum. Then round() gives the exact step of the slider.
+maximum to the minimum. The position is relative to the nearest element with overflow: hidden.
+This is the slider itself in Chrome and WebKit, and in Firefox it is the box around it
+(class "track"), which has the same size. Then round() gives the exact step of the slider.
 """
 import math
 from html import escape
@@ -52,7 +54,8 @@ legend, .name { font-weight: 600; padding: 0 }
 label { margin-right: 1rem }
 .name { display: flex; margin: 0; justify-content: space-between }
 .name output { font-weight: 400; font-variant-numeric: tabular-nums }
-input[type=range] { appearance: none; width: 100%; height: 24px; margin: 0; overflow: hidden; border-radius: 12px; background: #dcdce4 }
+.track, input[type=range] { display: block; width: 100%; height: 24px; overflow: hidden; border-radius: 12px }
+input[type=range] { appearance: none; margin: 0; background: #dcdce4 }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #3b5bdb }
 input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #3b5bdb }
 .answer { font-size: 2rem; font-weight: 700; margin: 1.5rem 0 .5rem }
@@ -105,13 +108,15 @@ def page(compiled, title):
         value = min(s.max, max(s.min, s.min + round((value - s.min) / s.step) * s.step))
         low, high, step, value = (f"{v:.{n}f}" for v in (s.min, s.max, s.step, value))
         form.append(f'<fieldset><label class="name" for="{p}x{i}">{name}<output class="{p}v{i}"></output></label>'
-                    f'<input type="range" id="{p}x{i}" min="{low}" max="{high}" step="{step}" value="{value}"></fieldset>')
+                    f'<div class="track"><input type="range" id="{p}x{i}" min="{low}" max="{high}" step="{step}" value="{value}"></div></fieldset>')
         ranges.append(i)
         helpers.append(f'@property {x}-raw {{ syntax: "<number>"; inherits: true; initial-value: {value} }}')
         helpers.append(f"@keyframes {p}x{i} {{ from {{ {x}-raw: {high} }} to {{ {x}-raw: {low} }} }}")
         # Count the steps from the minimum, because the minimum is possibly not a multiple of the step.
         rules.append(f".form {{ {x}: calc({low} + round((var({x}-raw) - {low})/{step}, 1)*{step}) }}")
-        rules.append(f"#{p}x{i}::-webkit-slider-thumb {{ view-timeline: {x}-t inline }}")
+        # Two rules, because a browser ignores the whole rule if it does not know one of the names.
+        rules += [f"#{p}x{i}::{thumb} {{ view-timeline: {x}-t inline }}"
+                  for thumb in ("-webkit-slider-thumb", "-moz-range-thumb")]
         rules.append(f".{p}v{i}::before {show(p, f'x{i}', f'var({x})', n, helpers)}")
     if ranges:
         rules.append("@supports (animation-timeline: view()) { .form { timeline-scope: "

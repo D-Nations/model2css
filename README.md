@@ -5,7 +5,8 @@ has no JavaScript. The browser calculates the model while it calculates the styl
 
 ![A page finds the type of an iris flower from four sliders](examples/iris/screenshot.png)
 
-This is version 0.1. It is tested only in Chrome 159.
+It is tested in Chrome 159, Firefox 162 and WebKitGTK 2.52. WebKitGTK uses the engine of Safari,
+but Safari itself is not tested.
 
 ## Use
 
@@ -13,6 +14,7 @@ This is version 0.1. It is tested only in Chrome 159.
 pip install -e ".[sklearn,onnx]"
 model2css model.joblib --data rows.csv -o model.css --page index.html
 model2css model.onnx --digits 3 -o model.css
+model2css agent.onnx --output deterministic_discrete_actions --fix action_masks=1 -o agent.css
 ```
 
 A `.joblib` or `.pkl` file can run code when it opens. Use only files that you trust.
@@ -43,10 +45,10 @@ classifier, or `--y` for a regression. You can use it without the page:
 | scikit-learn, linear | LogisticRegression, LinearRegression, Ridge, RidgeClassifier, Lasso, ElasticNet, LinearSVC, and similar |
 | scikit-learn, networks | MLPClassifier, MLPRegressor |
 | scikit-learn, preparation | Pipeline, ColumnTransformer, StandardScaler, MinMaxScaler, OneHotEncoder, SimpleImputer (numbers) |
-| ONNX | Conv, MatMul, Gemm, Add, Sub, Mul, Div, Relu, LeakyRelu, Clip, Sigmoid, Tanh, Exp, Softmax, MaxPool, AveragePool, GlobalAveragePool, BatchNormalization, and operators that change the shape |
+| ONNX | Conv, MatMul, Gemm, Add, Sub, Mul, Div, Relu, LeakyRelu, Clip, Sigmoid, Tanh, Exp, Softmax, MaxPool, AveragePool, GlobalAveragePool, BatchNormalization, Elu, Selu, Log, ArgMax, and operators that change the shape |
+| ONNX from scikit-learn | TreeEnsembleClassifier, TreeEnsembleRegressor, LinearClassifier, LinearRegressor, Scaler, Normalizer (L1), ZipMap |
 
-The compiler stops with a message if a model has a part that it does not support. For ONNX,
-it reads neural networks. It does not read the tree operators (`ai.onnx.ml`).
+The compiler stops with a message if a model has a part that it does not support.
 
 ## How it works
 
@@ -70,16 +72,48 @@ expression into the next one, and the size can grow exponentially.
 thumb. The thumb is a view timeline, and an animation on that timeline sets the input.
 `round()` then gives the exact step. Category inputs are radio buttons with `:has(:checked)`.
 
+## Published models
+
+`examples/published/compare.py` downloads 15 small models that other people published, and
+compares the CSS with ONNX Runtime. All 15 agree in the three browsers. This table is from Chrome:
+
+| Model | Inputs | Multiplications | CSS | Same decision | Largest difference | Time |
+|---|---|---|---|---|---|---|
+| Unity Basic: move left or right | 20 | 500 | 18 kB | 20 of 20 | - | 0 ms |
+| Unity 3DBall: balance a ball | 8 | 18,186 | 492 kB | - | 1.2e-06 | 16 ms |
+| Unity 3DBallHard | 45 | 22,959 | 617 kB | - | 2.5e-06 | 24 ms |
+| Unity PushBlock: push a block to a goal | 210 | 122,112 | 3,216 kB | 40 of 40 | - | 100 ms |
+| Unity WallJump: 4 decisions | 444 | 183,040 | 4,802 kB | 40 of 40 | - | 119 ms |
+| Unity Walker: move 39 joints | 243 | 205,082 | 5,436 kB | - | 4.7e-06 | 164 ms |
+| hls4ml jet classifier (Keras) | 16 | 4,261 | 119 kB | 100 of 100 | 6.0e-06 | 4 ms |
+| hls4ml jet classifier (PyTorch) | 16 | 4,261 | 121 kB | 100 of 100 | 8.0e-07 | 3 ms |
+| hls4ml jet classifier, batch normalization | 16 | 4,261 | 122 kB | 100 of 100 | 7.7e-07 | 4 ms |
+| hls4ml dense network, 6 layers | 16 | 42,105 | 1,226 kB | 100 of 100 | 6.5e-07 | 36 ms |
+| hls4ml two-layer network | 10 | 353 | 9 kB | - | 5.0e-07 | 0 ms |
+| hls4ml 1D convolution | 40 | 800 | 32 kB | 100 of 100 | 2.2e-06 | 1 ms |
+| hls4ml 2D convolution | 64 | 2,258 | 77 kB | 100 of 100 | 2.8e-06 | 2 ms |
+| hls4ml 2D convolution, SELU and pooling | 625 | 16,774 | 660 kB | 100 of 100 | 3.4e-06 | 24 ms |
+| ONNX Runtime tree ensemble | 4 | 11 | 1 kB | - | 5.0e-06 | 0 ms |
+
+The inputs are random numbers (for Unity Basic, all 20 possible states). So this is a test of the
+compiler, and not of the accuracy of the models. A "-" means that the column is not applicable.
+
+The models come from [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Apache 2.0),
+[hls4ml example-models](https://github.com/fastmachinelearning/example-models) (no license file) and
+[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). They are not in this repository.
+
 ## Tests
 
 ```sh
 pip install -e ".[test]" && playwright install chromium
 pytest
+BROWSER=firefox pytest
 ```
 
-Each test compiles a model, runs the CSS in Chrome, and compares the results with
+Each test compiles a model, runs the CSS in a browser, and compares the results with
 scikit-learn or ONNX Runtime. The page tests move the sliders and read the result.
 These tests use JavaScript to put values in and to read results. The pages do not.
+For WebKit, see `model2css/browser.py`.
 
 `examples/mnist/compare.py` compiles a [published MNIST network](examples/mnist/SOURCE.md). On
 the first 200 test images, Chrome and ONNX Runtime gave the same digit each time (99.0%
@@ -87,12 +121,13 @@ correct). The CSS is 10.8 MB, and one calculation takes approximately 0.35 secon
 
 ## Limits
 
-- **Digits:** Chrome rounds a registered property to 6 significant digits. So an input can have
-  a maximum of 6 digits, and probabilities can be different by approximately 0.00001.
+- **Digits:** Chrome and WebKit round a registered property to 6 significant digits, and Firefox
+  calculates with 32-bit numbers. So an input can have a maximum of 6 digits, and probabilities
+  can be different by approximately 0.00001.
 - **Equal probabilities:** if two classes have the same probability, the CSS selects the first.
   scikit-learn can select a different one, because its last digits are different.
 - **Size:** Chrome needs approximately 0.6 microseconds for each multiplication.
-- **Browsers:** Firefox and Safari are not tested. The sliders need scroll-driven animations.
+- **Browsers:** the sliders need scroll-driven animations. Safari and phones are not tested.
 - **Forms:** the page maker accepts a maximum of 50 inputs. Write your own HTML for images.
 
 ## License
