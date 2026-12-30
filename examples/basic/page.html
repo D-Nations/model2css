@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A game agent in CSS</title>
+<meta name="claude:search" content="A small game that a trained neural network plays in CSS, with no JavaScript. A blue cube on a line of 20 positions moves to one of two green goals. Click Next step for each move, or click a position to put the cube there.">
+<style>
+:root { color-scheme: light dark; --sky: light-dark(#bfe6ff, #14263d); --ground: light-dark(#f4d58a, #57431f); --line: light-dark(#d9b45c, #7a6130);
+  --paper: light-dark(#fff, #0e1826); --ink: light-dark(#14263d, #eaf3fb); --cube: #2563eb; --goal: #1f9d55 }
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 ui-rounded, "Nunito", system-ui, sans-serif }
+h1, .intro, .panel, footer { max-width: 60rem; margin-inline: auto; padding-inline: 16px }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; margin-block: 0; padding-top: 1.5rem }
+.intro { margin-top: .5rem }
+.scene { background: linear-gradient(var(--sky) 72%, var(--ground) 0) }
+.track { position: relative; height: 17rem; max-width: 60rem; margin: auto; --cell: calc(100% / 20) }
+.track input { position: absolute; opacity: 0; pointer-events: none }
+.cell { position: absolute; bottom: 0; height: 100%; width: var(--cell); left: calc(var(--k) * var(--cell)); cursor: pointer }
+.cell::after { content: ""; position: absolute; inset: 72% 0 0; border-inline-end: 2px solid var(--line) }
+.cell:hover::after { background: #fff5 }
+.cell span { position: absolute; bottom: .5rem; width: 100%; text-align: center; font-size: 13px; z-index: 1 }
+.goal { position: absolute; bottom: 28%; left: calc((var(--k) + .5) * var(--cell)); width: calc(var(--size) * var(--cell)); aspect-ratio: 1; translate: -50%;
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a7f3c4, var(--goal) 60%); pointer-events: none }
+.goal b { position: absolute; bottom: calc(100% + .3rem); left: 50%; translate: -50%; white-space: nowrap; font-size: 15px }
+.cube { position: absolute; bottom: 28%; left: calc((var(--pos) + .5) * var(--cell)); width: calc(1.1 * var(--cell)); aspect-ratio: 1; translate: -50%;
+  border-radius: 18%; background: var(--cube); pointer-events: none; transition: left .25s }
+.cube::before, .cube::after { content: ""; position: absolute; top: 28%; width: 20%; height: 28%; border-radius: 50%; background: #fff;
+  left: calc(30% + var(--move) * 14%); transition: left .25s }
+.cube::after { left: calc(54% + var(--move) * 14%) }
+.track:has(input:focus-visible) .cube { outline: 3px solid var(--ink); outline-offset: 3px }
+.panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem 3rem; padding-block: 1.5rem }
+.buttons { display: flex; gap: .75rem; margin-bottom: 1rem }
+.next { position: relative; width: 9.5rem; height: 3rem }
+.next label, .again { display: grid; place-items: center; height: 3rem; border-radius: .8rem; font-weight: 700; cursor: pointer; user-select: none }
+.next label { position: absolute; inset: 0; background: var(--cube); color: #fff; scale: calc(1 - min(1, max(var(--target) - var(--k), var(--k) - var(--target)))) }
+.next::before { content: ""; position: absolute; inset: 0; border-radius: .8rem; border: 2px dashed; opacity: .35 }
+.again { padding-inline: 1rem; border: 2px solid }
+.message { min-height: 3.2em; margin: 0 }
+.message span { display: none }
+.model:not(:has(:checked:is(#s7, #s17, #s18, #s19))) .play, .model:has(#s7:checked) .small, .model:has(#s17:checked) .large, .model:has(#s18:checked, #s19:checked) .past { display: inline }
+.model:has(:checked:is(#s7, #s17, #s18, #s19)) .next label { display: none }
+.choice::before { counter-reset: c var(--class); content: counter(c, actions) }
+.bar { display: grid; grid-template-columns: 3.5rem 1fr 3.5rem; gap: .75rem; align-items: center }
+.bar i { height: .9rem; border-radius: .45rem; background: var(--cube); transform-origin: left; transform: scaleX(var(--p)); transition: transform .25s }
+.bar b { text-align: right }
+.bar b::before { counter-reset: p calc(100 * var(--p)); content: counter(p) "%" }
+h2 { font-size: 1.1rem; margin: 0 0 .5rem }
+footer { font-size: 15px; padding-bottom: 2rem }
+a { color: inherit }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+@counter-style actions { system: fixed 0; symbols: "stay" "move left" "move right" }
+/* The state of the game is the selected radio button. */
+.model { --target: calc(var(--pos) + var(--move)); --move: calc(2 * max(0, var(--class) - 1) - min(1, var(--class))) }
+STATE
+</style>
+<style>
+MODEL
+</style>
+<main>
+<h1>A game agent in CSS</h1>
+<p class="intro">A trained neural network controls the cube. CSS calculates each decision, and this page has no JavaScript. The near goal gives 0.1 points, and the far goal gives 1 point.</p>
+<form class="model">
+<div class="scene"><div class="track">
+CELLS
+<div class="goal" style="--k: 7; --size: .8"><b>0.1</b></div>
+<div class="goal" style="--k: 17; --size: 1.7"><b>1 point</b></div>
+<div class="cube"></div>
+</div></div>
+<div class="panel">
+<div>
+<div class="buttons"><div class="next">NEXT</div><label class="again" for="s10">Start again</label></div>
+<p class="message"><span class="play">The agent decides to <b class="choice"></b>. You can also click a position to put the cube there.</span><span class="small">The cube is at the small goal: 0.1 points. The game is complete.</span><span class="large">The cube is at the large goal: 1 point. The game is complete.</span><span class="past">The cube is past the large goal. Start again.</span></p>
+</div>
+<div>
+<h2>Output of the network</h2>
+<div class="bar" style="--p: var(--p1)"><span>Left</span><i></i><b></b></div>
+<div class="bar" style="--p: var(--p0)"><span>Stay</span><i></i><b></b></div>
+<div class="bar" style="--p: var(--p2)"><span>Right</span><i></i><b></b></div>
+</div>
+</div>
+</form>
+<footer>The network learned to move right from all 20 positions. So from the start, it ignores the near goal and goes to the far one. If you put the cube to the left of the near goal, the game stops at that goal.<br><br>
+The network is the "Basic" agent from <a href="https://github.com/Unity-Technologies/ml-agents">Unity ML-Agents</a> (Apache 2.0). <a href="https://github.com/D-Nations/model2css">model2css</a> changed it to CSS. This page is not made by Unity.</footer>
+</main>
+</html>

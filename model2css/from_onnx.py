@@ -308,7 +308,7 @@ def from_onnx(path, digits=None, classes=None, regression=False, output=None, fi
         output = names[1]  # The outputs are the label and the probabilities.
     elif output is None and len(names) == 1:
         output = names[0]
-    if output not in names:
+    if output not in names and not any(output in n.output for n in graph.node):
         raise Unsupported("Select one output of the ONNX model: " + ", ".join(names))
     nodes, used = needed(graph, output)
 

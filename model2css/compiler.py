@@ -50,7 +50,7 @@ def compile_model(model, *, features=None, data=None, classes=None, digits=None,
     classes: the names of the classes, if the model does not have them.
     digits: round the weights of each neural network or linear layer to this number of digits.
     regression: the outputs of the ONNX model are not class scores.
-    output: the name of the ONNX output, if the model has more than one.
+    output: the name of the ONNX output, if the model has more than one. A value inside the model is also possible.
     fixed: values for ONNX inputs that do not change: {"action_masks": 1}.
     prefix: text before each property name. Use it for two models on one page.
     """

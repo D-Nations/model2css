@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A game agent in CSS</title>
+<meta name="claude:search" content="A small game that a trained neural network plays in CSS, with no JavaScript. A blue cube on a line of 20 positions moves to one of two green goals. Click Next step for each move, or click a position to put the cube there.">
+<style>
+:root { color-scheme: light dark; --sky: light-dark(#bfe6ff, #14263d); --ground: light-dark(#f4d58a, #57431f); --line: light-dark(#d9b45c, #7a6130);
+  --paper: light-dark(#fff, #0e1826); --ink: light-dark(#14263d, #eaf3fb); --cube: #2563eb; --goal: #1f9d55 }
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 ui-rounded, "Nunito", system-ui, sans-serif }
+h1, .intro, .panel, footer { max-width: 60rem; margin-inline: auto; padding-inline: 16px }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; margin-block: 0; padding-top: 1.5rem }
+.intro { margin-top: .5rem }
+.scene { background: linear-gradient(var(--sky) 72%, var(--ground) 0) }
+.track { position: relative; height: 17rem; max-width: 60rem; margin: auto; --cell: calc(100% / 20) }
+.track input { position: absolute; opacity: 0; pointer-events: none }
+.cell { position: absolute; bottom: 0; height: 100%; width: var(--cell); left: calc(var(--k) * var(--cell)); cursor: pointer }
+.cell::after { content: ""; position: absolute; inset: 72% 0 0; border-inline-end: 2px solid var(--line) }
+.cell:hover::after { background: #fff5 }
+.cell span { position: absolute; bottom: .5rem; width: 100%; text-align: center; font-size: 13px; z-index: 1 }
+.goal { position: absolute; bottom: 28%; left: calc((var(--k) + .5) * var(--cell)); width: calc(var(--size) * var(--cell)); aspect-ratio: 1; translate: -50%;
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a7f3c4, var(--goal) 60%); pointer-events: none }
+.goal b { position: absolute; bottom: calc(100% + .3rem); left: 50%; translate: -50%; white-space: nowrap; font-size: 15px }
+.cube { position: absolute; bottom: 28%; left: calc((var(--pos) + .5) * var(--cell)); width: calc(1.1 * var(--cell)); aspect-ratio: 1; translate: -50%;
+  border-radius: 18%; background: var(--cube); pointer-events: none; transition: left .25s }
+.cube::before, .cube::after { content: ""; position: absolute; top: 28%; width: 20%; height: 28%; border-radius: 50%; background: #fff;
+  left: calc(30% + var(--move) * 14%); transition: left .25s }
+.cube::after { left: calc(54% + var(--move) * 14%) }
+.track:has(input:focus-visible) .cube { outline: 3px solid var(--ink); outline-offset: 3px }
+.panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem 3rem; padding-block: 1.5rem }
+.buttons { display: flex; gap: .75rem; margin-bottom: 1rem }
+.next { position: relative; width: 9.5rem; height: 3rem }
+.next label, .again { display: grid; place-items: center; height: 3rem; border-radius: .8rem; font-weight: 700; cursor: pointer; user-select: none }
+.next label { position: absolute; inset: 0; background: var(--cube); color: #fff; scale: calc(1 - min(1, max(var(--target) - var(--k), var(--k) - var(--target)))) }
+.next::before { content: ""; position: absolute; inset: 0; border-radius: .8rem; border: 2px dashed; opacity: .35 }
+.again { padding-inline: 1rem; border: 2px solid }
+.message { min-height: 3.2em; margin: 0 }
+.message span { display: none }
+.model:not(:has(:checked:is(#s7, #s17, #s18, #s19))) .play, .model:has(#s7:checked) .small, .model:has(#s17:checked) .large, .model:has(#s18:checked, #s19:checked) .past { display: inline }
+.model:has(:checked:is(#s7, #s17, #s18, #s19)) .next label { display: none }
+.choice::before { counter-reset: c var(--class); content: counter(c, actions) }
+.bar { display: grid; grid-template-columns: 3.5rem 1fr 3.5rem; gap: .75rem; align-items: center }
+.bar i { height: .9rem; border-radius: .45rem; background: var(--cube); transform-origin: left; transform: scaleX(var(--p)); transition: transform .25s }
+.bar b { text-align: right }
+.bar b::before { counter-reset: p calc(100 * var(--p)); content: counter(p) "%" }
+h2 { font-size: 1.1rem; margin: 0 0 .5rem }
+footer { font-size: 15px; padding-bottom: 2rem }
+a { color: inherit }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+@counter-style actions { system: fixed 0; symbols: "stay" "move left" "move right" }
+/* The state of the game is the selected radio button. */
+.model { --target: calc(var(--pos) + var(--move)); --move: calc(2 * max(0, var(--class) - 1) - min(1, var(--class))) }
+.model:has(#s0:checked) { --pos: 0; --x0: 1 }
+.model:has(#s1:checked) { --pos: 1; --x1: 1 }
+.model:has(#s2:checked) { --pos: 2; --x2: 1 }
+.model:has(#s3:checked) { --pos: 3; --x3: 1 }
+.model:has(#s4:checked) { --pos: 4; --x4: 1 }
+.model:has(#s5:checked) { --pos: 5; --x5: 1 }
+.model:has(#s6:checked) { --pos: 6; --x6: 1 }
+.model:has(#s7:checked) { --pos: 7; --x7: 1 }
+.model:has(#s8:checked) { --pos: 8; --x8: 1 }
+.model:has(#s9:checked) { --pos: 9; --x9: 1 }
+.model:has(#s10:checked) { --pos: 10; --x10: 1 }
+.model:has(#s11:checked) { --pos: 11; --x11: 1 }
+.model:has(#s12:checked) { --pos: 12; --x12: 1 }
+.model:has(#s13:checked) { --pos: 13; --x13: 1 }
+.model:has(#s14:checked) { --pos: 14; --x14: 1 }
+.model:has(#s15:checked) { --pos: 15; --x15: 1 }
+.model:has(#s16:checked) { --pos: 16; --x16: 1 }
+.model:has(#s17:checked) { --pos: 17; --x17: 1 }
+.model:has(#s18:checked) { --pos: 18; --x18: 1 }
+.model:has(#s19:checked) { --pos: 19; --x19: 1 }
+</style>
+<style>
+/* The network is from Unity ML-Agents, copyright 2017 Unity Technologies, Apache License 2.0.
+   model2css changed its format. */
+/* Made by model2css. Do not edit.
+   Inputs, on .model or its parent:
+     --x0: position 0
+     --x1: position 1
+     --x2: position 2
+     --x3: position 3
+     --x4: position 4
+     --x5: position 5
+     --x6: position 6
+     --x7: position 7
+     --x8: position 8
+     --x9: position 9
+     --x10: position 10
+     --x11: position 11
+     --x12: position 12
+     --x13: position 13
+     --x14: position 14
+     --x15: position 15
+     --x16: position 16
+     --x17: position 17
+     --x18: position 18
+     --x19: position 19
+   Outputs, on .model and its children: --class, --p0, --p1, --p2
+   Classes: 0 = stay, 1 = left, 2 = right */
+@property --x0{syntax:"<number>";inherits:true;initial-value:0}
+@property --x1{syntax:"<number>";inherits:true;initial-value:0}
+@property --x2{syntax:"<number>";inherits:true;initial-value:0}
+@property --x3{syntax:"<number>";inherits:true;initial-value:0}
+@property --x4{syntax:"<number>";inherits:true;initial-value:0}
+@property --x5{syntax:"<number>";inherits:true;initial-value:0}
+@property --x6{syntax:"<number>";inherits:true;initial-value:0}
+@property --x7{syntax:"<number>";inherits:true;initial-value:0}
+@property --x8{syntax:"<number>";inherits:true;initial-value:0}
+@property --x9{syntax:"<number>";inherits:true;initial-value:0}
+@property --x10{syntax:"<number>";inherits:true;initial-value:0}
+@property --x11{syntax:"<number>";inherits:true;initial-value:0}
+@property --x12{syntax:"<number>";inherits:true;initial-value:0}
+@property --x13{syntax:"<number>";inherits:true;initial-value:0}
+@property --x14{syntax:"<number>";inherits:true;initial-value:0}
+@property --x15{syntax:"<number>";inherits:true;initial-value:0}
+@property --x16{syntax:"<number>";inherits:true;initial-value:0}
+@property --x17{syntax:"<number>";inherits:true;initial-value:0}
+@property --x18{syntax:"<number>";inherits:true;initial-value:0}
+@property --x19{syntax:"<number>";inherits:true;initial-value:0}
+@property --n14{syntax:"<number>";inherits:false;initial-value:0}
+@property --n15{syntax:"<number>";inherits:false;initial-value:0}
+@property --n16{syntax:"<number>";inherits:false;initial-value:0}
+@property --n17{syntax:"<number>";inherits:false;initial-value:0}
+@property --n18{syntax:"<number>";inherits:false;initial-value:0}
+@property --n19{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1c{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1f{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1j{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3x{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3z{syntax:"<number>";inherits:false;initial-value:0}
+@property --n40{syntax:"<number>";inherits:false;initial-value:0}
+@property --n41{syntax:"<number>";inherits:false;initial-value:0}
+@property --n42{syntax:"<number>";inherits:false;initial-value:0}
+@property --n43{syntax:"<number>";inherits:false;initial-value:0}
+@property --n44{syntax:"<number>";inherits:false;initial-value:0}
+@property --n45{syntax:"<number>";inherits:false;initial-value:0}
+@property --n46{syntax:"<number>";inherits:false;initial-value:0}
+@property --n47{syntax:"<number>";inherits:false;initial-value:0}
+@property --n48{syntax:"<number>";inherits:false;initial-value:0}
+@property --n49{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4c{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4f{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4p{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4u{syntax:"<number>";inherits:false;initial-value:0}
+@property --p0{syntax:"<number>";inherits:true;initial-value:0}
+@property --p1{syntax:"<number>";inherits:true;initial-value:0}
+@property --p2{syntax:"<number>";inherits:true;initial-value:0}
+@property --t4y{syntax:"<number>";inherits:false;initial-value:0}
+@property --t4y-0{syntax:"<number>";inherits:false;initial-value:0}
+@property --t4y-1{syntax:"<number>";inherits:false;initial-value:0}
+@property --class{syntax:"<integer>";inherits:true;initial-value:0}
+.model{
+--n14:calc(-.634756804 + .131284729*var(--x0) - .414350718*var(--x1) - .453096151*var(--x2) + .413243532*var(--x3) - .163794503*var(--x4) - .150255308*var(--x5) + .181425333*var(--x6) - .191381142*var(--x7) + .111685395*var(--x8) + .199087381*var(--x9) - .602855444*var(--x10) - .307384372*var(--x11) - .0607553571*var(--x12) - .145614028*var(--x13) - .50512737*var(--x14) + .00280762347*var(--x15) - .578766406*var(--x16) - .461639971*var(--x17) + .217810273*var(--x18) - .115627684*var(--x19));
+--n15:calc(-.580994904 + .285432965*var(--x0) + .123921059*var(--x1) + .426000714*var(--x2) - .563091874*var(--x3) - .0699281916*var(--x4) - .103942119*var(--x5) + .0579661615*var(--x6) - .489836752*var(--x7) + .361025125*var(--x8) - .00490895612*var(--x9) - .122961909*var(--x10) + .10220544*var(--x11) - .631080747*var(--x12) - .55398488*var(--x13) - .134033814*var(--x14) - 1.17117763*var(--x15) - .281582505*var(--x16) - .0129393572*var(--x17) - .032824602*var(--x18) + .143836021*var(--x19));
+--n16:calc(-.659208536 + .292977095*var(--x0) + .121815369*var(--x1) + .239526853*var(--x2) + .386775762*var(--x3) - .26802507*var(--x4) - .379587233*var(--x5) + .0844625235*var(--x6) - .148511171*var(--x7) + .347283661*var(--x8) - .0269481409*var(--x9) - .36277914*var(--x10) + .161448747*var(--x11) + .14862369*var(--x12) - .498770803*var(--x13) - .144056499*var(--x14) + .0426527299*var(--x15) - .858339012*var(--x16) + .295886546*var(--x17) + .110697083*var(--x18) + .107365616*var(--x19));
+--n17:calc(.835428834 + .132318348*var(--x0) + .28128913*var(--x1) + .284831554*var(--x2) - .475116342*var(--x3) - .0253102798*var(--x4) + .00631167414*var(--x5) - .0717697069*var(--x6) + .0992133841*var(--x7) - .0623822846*var(--x8) - .606673837*var(--x9) + .231422678*var(--x10) + .828264713*var(--x11) + .498001933*var(--x12) + .0452210195*var(--x13) + .100766361*var(--x14) + .119194478*var(--x15) + .275045365*var(--x16) - .439138263*var(--x17) + .0567365326*var(--x18) + .134086713*var(--x19));
+--n18:calc(-.626160026 - .343755275*var(--x0) - .099554643*var(--x1) + .0495238751*var(--x2) + .00777766714*var(--x3) + .350728959*var(--x4) - .196287096*var(--x5) + .0379738398*var(--x6) - .232092202*var(--x7) + .346618205*var(--x8) - .135778949*var(--x9) - .432818383*var(--x10) - .472438782*var(--x11) - .479389787*var(--x12) - .184046939*var(--x13) - .404277146*var(--x14) - .21320568*var(--x15) - .416653514*var(--x16) + .0973051712*var(--x17) - .100562602*var(--x18) + .119909555*var(--x19));
+--n19:calc(-.614854157 + .127805814*var(--x0) - .0400540978*var(--x1) - .0101430509*var(--x2) - .272582531*var(--x3) + .198259622*var(--x4) + .0201181546*var(--x5) + .125452951*var(--x6) + .343940496*var(--x7) - .00683548534*var(--x8) + .101348162*var(--x9) + .24674885*var(--x10) + .0638853312*var(--x11) - .294415742*var(--x12) - .642044365*var(--x13) - .11206276*var(--x14) + .071250543*var(--x15) - .195788279*var(--x16) - .233119845*var(--x17) - .355791479*var(--x18) - .237642705*var(--x19));
+--n1a:calc(-.696544945 + .0601768568*var(--x0) - .013698658*var(--x1) + .562405229*var(--x2) + .382007271*var(--x3) - .0300713945*var(--x4) + .0812121406*var(--x5) + .598738134*var(--x6) + .0713883191*var(--x7) - .0357590653*var(--x8) + .374007106*var(--x9) - .0701225176*var(--x10) - .539289594*var(--x11) - .383957475*var(--x12) + .00198583538*var(--x13) - .622620404*var(--x14) + .105258539*var(--x15) - .449529797*var(--x16) - .0624503531*var(--x17) - .07397414*var(--x18) - .263090551*var(--x19));
+--n1b:calc(-.65821892 - .1115169*var(--x0) + .0993451178*var(--x1) + .00360016502*var(--x2) + .0600208975*var(--x3) + .0692129657*var(--x4) + .0527554862*var(--x5) + .0799750537*var(--x6) + .299621671*var(--x7) + .198248684*var(--x8) + .168916836*var(--x9) - .473939359*var(--x10) - .519330084*var(--x11) - .168516368*var(--x12) - .350787938*var(--x13) - .293330163*var(--x14) - .0237041153*var(--x15) - .371681958*var(--x16) - .0169339385*var(--x17) - .449309617*var(--x18) + .199041888*var(--x19));
+--n1c:calc(-.673305452 + .0971520841*var(--x0) + .0246590916*var(--x1) + .209462687*var(--x2) + .240672767*var(--x3) + .0578956008*var(--x4) + .0721264854*var(--x5) + .0428298563*var(--x6) + .0273627471*var(--x7) + .466092408*var(--x8) + .253562778*var(--x9) - .450227797*var(--x10) - .543439269*var(--x11) - .306122214*var(--x12) - .220200032*var(--x13) - .491420031*var(--x14) + .255618155*var(--x15) - .320973307*var(--x16) - .149559721*var(--x17) + .167562187*var(--x18) - .0139716063*var(--x19));
+--n1d:calc(.818506241 + .0596121289*var(--x0) - .0424194075*var(--x1) - .0246694982*var(--x2) - .163078889*var(--x3) + .27476725*var(--x4) - .211502641*var(--x5) - .299223095*var(--x6) - .269310713*var(--x7) + .0184409656*var(--x8) - .137537748*var(--x9) + .683074892*var(--x10) + .235874996*var(--x11) + .30008471*var(--x12) + .413252085*var(--x13) + .66133827*var(--x14) - .202380061*var(--x15) + .649536431*var(--x16) + .026393069*var(--x17) - .165535673*var(--x18) + .180353373*var(--x19));
+--n1e:calc(.744184077 - .356935173*var(--x0) + .525622964*var(--x1) + .0983624756*var(--x2) - .327786893*var(--x3) + .276400417*var(--x4) + .0569798797*var(--x5) - .295445263*var(--x6) - .095063746*var(--x7) - .163452044*var(--x8) + .0845064819*var(--x9) + .151437148*var(--x10) + .447025627*var(--x11) + .396226048*var(--x12) + .267582864*var(--x13) + .802779496*var(--x14) + .0358484387*var(--x15) + .397538871*var(--x16) - .01373812*var(--x17) - .0598543175*var(--x18) - .154392719*var(--x19));
+--n1f:calc(-.684102893 + .0253793709*var(--x0) + .22220473*var(--x1) - .0070720287*var(--x2) + .149229974*var(--x3) - .131743088*var(--x4) + .3057262*var(--x5) + .148728237*var(--x6) + .0102644851*var(--x7) + .192020804*var(--x8) - .259646386*var(--x9) - .169974968*var(--x10) - .119106442*var(--x11) - .666213751*var(--x12) - .00976708904*var(--x13) - .19057703*var(--x14) + .0434730686*var(--x15) - .432824314*var(--x16) - .180061162*var(--x17) + .251954168*var(--x18) - .259105057*var(--x19));
+--n1g:calc(-.550957143 - .110688157*var(--x0) + .0831222758*var(--x1) - .207280517*var(--x2) - .0708033815*var(--x3) - .0809676498*var(--x4) - .183854803*var(--x5) + .0880027786*var(--x6) - .0137157952*var(--x7) + .246600449*var(--x8) - .796748817*var(--x9) - .24142094*var(--x10) - .258684367*var(--x11) - .582339525*var(--x12) - .331852049*var(--x13) - .760240376*var(--x14) + .274590313*var(--x15) - .576229632*var(--x16) + .153465837*var(--x17) - .0444701985*var(--x18) + .245246008*var(--x19));
+--n1h:calc(.796063423 + .21763368*var(--x0) - .0195634775*var(--x1) - .446584165*var(--x2) - .106948555*var(--x3) + .0393744968*var(--x4) + .105188087*var(--x5) - .437827647*var(--x6) + .158396438*var(--x7) - .242621496*var(--x8) - .279120415*var(--x9) - .0233230442*var(--x10) + .411963403*var(--x11) + .438765705*var(--x12) + .459457576*var(--x13) + .699546993*var(--x14) + .33040756*var(--x15) + .406489223*var(--x16) - .341740549*var(--x17) - .348141998*var(--x18) - .0548729114*var(--x19));
+--n1i:calc(.805106878 + .217197642*var(--x0) - .312902927*var(--x1) - .33170709*var(--x2) + .111227542*var(--x3) + .135345608*var(--x4) + .136546358*var(--x5) + .586125553*var(--x6) + .0625596419*var(--x7) - .0284878984*var(--x8) - .384934753*var(--x9) + .436240137*var(--x10) + .524451315*var(--x11) + .407978773*var(--x12) + .284552991*var(--x13) + .216133624*var(--x14) + .213656455*var(--x15) + .371813238*var(--x16) + .273868561*var(--x17) - .11105971*var(--x18) - .121571675*var(--x19));
+--n1j:calc(-.634913325 - .13101247*var(--x0) + .208251849*var(--x1) - .147348583*var(--x2) + .192549229*var(--x3) + .350848675*var(--x4) + .537577212*var(--x5) + .157976836*var(--x6) - .275056124*var(--x7) - .00601914711*var(--x8) + .32811141*var(--x9) - .486019969*var(--x10) - .514422297*var(--x11) - .296140343*var(--x12) - .381239146*var(--x13) - .0576088019*var(--x14) + .24759151*var(--x15) - .494096428*var(--x16) - .0675480515*var(--x17) + .130339786*var(--x18) - .373824686*var(--x19));
+--n1k:calc(-.624127984 - .173379555*var(--x0) - .198118448*var(--x1) + .0859547108*var(--x2) - .301388055*var(--x3) - .122100629*var(--x4) - .128945097*var(--x5) + .0396554098*var(--x6) - .344438225*var(--x7) + .157032385*var(--x8) + .244475141*var(--x9) - .437937587*var(--x10) - .276468962*var(--x11) - .367494285*var(--x12) + .017927032*var(--x13) - .268999279*var(--x14) - .181595027*var(--x15) - .641422331*var(--x16) - .0488592908*var(--x17) - .275973022*var(--x18) - .261295855*var(--x19));
+--n1l:calc(.83386457 + .160800576*var(--x0) + .245312914*var(--x1) - .344191492*var(--x2) - .0495351925*var(--x3) - .0882875323*var(--x4) + .415563941*var(--x5) + .0913544521*var(--x6) - .24075745*var(--x7) - .0924217775*var(--x8) - .342673302*var(--x9) + .176268831*var(--x10) + .933429778*var(--x11) + .578040898*var(--x12) + .353915274*var(--x13) + .433261693*var(--x14) + .154083893*var(--x15) + .382939547*var(--x16) - .00204987824*var(--x17) + .126865089*var(--x18) - .379549623*var(--x19));
+--n1m:calc(.758029759 + .00352670089*var(--x0) - .0711737424*var(--x1) - .0674387142*var(--x2) - .155699268*var(--x3) - .395970345*var(--x4) + .115944728*var(--x5) + .178265542*var(--x6) - .149992824*var(--x7) - .0587465987*var(--x8) - .0490620248*var(--x9) - .0378219932*var(--x10) + .424356312*var(--x11) + .371791601*var(--x12) + .156344056*var(--x13) + .787896872*var(--x14) + .362843752*var(--x15) + .741111755*var(--x16) + .0786044002*var(--x17) - .104453549*var(--x18) - .187889397*var(--x19));
+--n1n:calc(.803412914 - .272886187*var(--x0) + .0763369277*var(--x1) + .420282513*var(--x2) + .329730123*var(--x3) + .046518866*var(--x4) + .318446249*var(--x5) + .107288823*var(--x6) - .0244702119*var(--x7) - .334610939*var(--x8) - .0655195415*var(--x9) + .373494506*var(--x10) + .484894961*var(--x11) + .239695489*var(--x12) + .418439358*var(--x13) + .405004084*var(--x14) - .0865678564*var(--x15) + .698845506*var(--x16) - .11349044*var(--x17) + .0629900768*var(--x18) + .256126195*var(--x19));
+--n3x:calc(var(--n14)*(1/(1 + exp(-1*var(--n14)))));
+--n3y:calc(var(--n15)*(1/(1 + exp(-1*var(--n15)))));
+--n3z:calc(var(--n16)*(1/(1 + exp(-1*var(--n16)))));
+--n40:calc(var(--n17)*(1/(1 + exp(-1*var(--n17)))));
+--n41:calc(var(--n18)*(1/(1 + exp(-1*var(--n18)))));
+--n42:calc(var(--n19)*(1/(1 + exp(-1*var(--n19)))));
+--n43:calc(var(--n1a)*(1/(1 + exp(-1*var(--n1a)))));
+--n44:calc(var(--n1b)*(1/(1 + exp(-1*var(--n1b)))));
+--n45:calc(var(--n1c)*(1/(1 + exp(-1*var(--n1c)))));
+--n46:calc(var(--n1d)*(1/(1 + exp(-1*var(--n1d)))));
+--n47:calc(var(--n1e)*(1/(1 + exp(-1*var(--n1e)))));
+--n48:calc(var(--n1f)*(1/(1 + exp(-1*var(--n1f)))));
+--n49:calc(var(--n1g)*(1/(1 + exp(-1*var(--n1g)))));
+--n4a:calc(var(--n1h)*(1/(1 + exp(-1*var(--n1h)))));
+--n4b:calc(var(--n1i)*(1/(1 + exp(-1*var(--n1i)))));
+--n4c:calc(var(--n1j)*(1/(1 + exp(-1*var(--n1j)))));
+--n4d:calc(var(--n1k)*(1/(1 + exp(-1*var(--n1k)))));
+--n4e:calc(var(--n1l)*(1/(1 + exp(-1*var(--n1l)))));
+--n4f:calc(var(--n1m)*(1/(1 + exp(-1*var(--n1m)))));
+--n4g:calc(var(--n1n)*(1/(1 + exp(-1*var(--n1n)))));
+--n4k:calc(-.249717668 + .292809486*var(--n3x) + .162633583*var(--n3y) + .190549985*var(--n3z) - .267502069*var(--n40) + .245389253*var(--n41) + .0256034099*var(--n42) + .27870813*var(--n43) + .278694004*var(--n44) + .299346566*var(--n45) - .410583675*var(--n46) - .333953828*var(--n47) + .231393754*var(--n48) + .224440426*var(--n49) - .253862977*var(--n4a) - .347490132*var(--n4b) + .267990649*var(--n4c) + .270235926*var(--n4d) - .312600315*var(--n4e) - .235072002*var(--n4f) - .355362654*var(--n4g));
+--n4l:calc(-.412471384 + .466439962*var(--n3x) + .41940248*var(--n3y) + .397254944*var(--n3z) - .479845613*var(--n40) + .516517937*var(--n41) + .311757147*var(--n42) + .441330403*var(--n43) + .490237832*var(--n44) + .439077258*var(--n45) - .469816953*var(--n46) - .511434495*var(--n47) + .47602585*var(--n48) + .427508384*var(--n49) - .514219344*var(--n4a) - .529756784*var(--n4b) + .405433863*var(--n4c) + .513066351*var(--n4d) - .505771756*var(--n4e) - .511756182*var(--n4f) - .500700653*var(--n4g));
+--n4m:calc(.567771792 - .65698874*var(--n3x) - .568657339*var(--n3y) - .545306206*var(--n3z) + .631585479*var(--n40) - .707896531*var(--n41) - .397424936*var(--n42) - .572503626*var(--n43) - .654619336*var(--n44) - .666427672*var(--n45) + .699370563*var(--n46) + .660971642*var(--n47) - .611835837*var(--n48) - .499816477*var(--n49) + .660116971*var(--n4a) + .738880515*var(--n4b) - .616243422*var(--n4c) - .62677592*var(--n4d) + .690323293*var(--n4e) + .599278986*var(--n4f) + .68737042*var(--n4g));
+--n4n:calc(max(var(--n4k),var(--n4l),var(--n4m)));
+--n4p:calc(exp(var(--n4k) - var(--n4n)));
+--n4r:calc(exp(var(--n4l) - var(--n4n)));
+--n4t:calc(exp(var(--n4m) - var(--n4n)));
+--n4u:calc(var(--n4p) + var(--n4r) + var(--n4t));
+--p0:calc(var(--n4p)/var(--n4u));
+--p1:calc(var(--n4r)/var(--n4u));
+--p2:calc(var(--n4t)/var(--n4u));
+--t4y:max(var(--n4k),var(--n4l),var(--n4m));
+--t4y-0:sign(var(--t4y) - var(--n4k));
+--t4y-1:calc(var(--t4y-0)*sign(var(--t4y) - var(--n4l)));
+--class:calc(var(--t4y-0) + var(--t4y-1))
+}
+
+</style>
+<main>
+<h1>A game agent in CSS</h1>
+<p class="intro">A trained neural network controls the cube. CSS calculates each decision, and this page has no JavaScript. The near goal gives 0.1 points, and the far goal gives 1 point.</p>
+<form class="model">
+<div class="scene"><div class="track">
+<input type="radio" name="s" id="s0" aria-label="Position 0"><label class="cell" for="s0" style="--k: 0"><span>0</span></label>
+<input type="radio" name="s" id="s1" aria-label="Position 1"><label class="cell" for="s1" style="--k: 1"><span>1</span></label>
+<input type="radio" name="s" id="s2" aria-label="Position 2"><label class="cell" for="s2" style="--k: 2"><span>2</span></label>
+<input type="radio" name="s" id="s3" aria-label="Position 3"><label class="cell" for="s3" style="--k: 3"><span>3</span></label>
+<input type="radio" name="s" id="s4" aria-label="Position 4"><label class="cell" for="s4" style="--k: 4"><span>4</span></label>
+<input type="radio" name="s" id="s5" aria-label="Position 5"><label class="cell" for="s5" style="--k: 5"><span>5</span></label>
+<input type="radio" name="s" id="s6" aria-label="Position 6"><label class="cell" for="s6" style="--k: 6"><span>6</span></label>
+<input type="radio" name="s" id="s7" aria-label="Position 7"><label class="cell" for="s7" style="--k: 7"><span>7</span></label>
+<input type="radio" name="s" id="s8" aria-label="Position 8"><label class="cell" for="s8" style="--k: 8"><span>8</span></label>
+<input type="radio" name="s" id="s9" aria-label="Position 9"><label class="cell" for="s9" style="--k: 9"><span>9</span></label>
+<input type="radio" name="s" id="s10" aria-label="Position 10" checked><label class="cell" for="s10" style="--k: 10"><span>10</span></label>
+<input type="radio" name="s" id="s11" aria-label="Position 11"><label class="cell" for="s11" style="--k: 11"><span>11</span></label>
+<input type="radio" name="s" id="s12" aria-label="Position 12"><label class="cell" for="s12" style="--k: 12"><span>12</span></label>
+<input type="radio" name="s" id="s13" aria-label="Position 13"><label class="cell" for="s13" style="--k: 13"><span>13</span></label>
+<input type="radio" name="s" id="s14" aria-label="Position 14"><label class="cell" for="s14" style="--k: 14"><span>14</span></label>
+<input type="radio" name="s" id="s15" aria-label="Position 15"><label class="cell" for="s15" style="--k: 15"><span>15</span></label>
+<input type="radio" name="s" id="s16" aria-label="Position 16"><label class="cell" for="s16" style="--k: 16"><span>16</span></label>
+<input type="radio" name="s" id="s17" aria-label="Position 17"><label class="cell" for="s17" style="--k: 17"><span>17</span></label>
+<input type="radio" name="s" id="s18" aria-label="Position 18"><label class="cell" for="s18" style="--k: 18"><span>18</span></label>
+<input type="radio" name="s" id="s19" aria-label="Position 19"><label class="cell" for="s19" style="--k: 19"><span>19</span></label>
+<div class="goal" style="--k: 7; --size: .8"><b>0.1</b></div>
+<div class="goal" style="--k: 17; --size: 1.7"><b>1 point</b></div>
+<div class="cube"></div>
+</div></div>
+<div class="panel">
+<div>
+<div class="buttons"><div class="next"><label for="s0" style="--k: 0">Next step</label><label for="s1" style="--k: 1">Next step</label><label for="s2" style="--k: 2">Next step</label><label for="s3" style="--k: 3">Next step</label><label for="s4" style="--k: 4">Next step</label><label for="s5" style="--k: 5">Next step</label><label for="s6" style="--k: 6">Next step</label><label for="s7" style="--k: 7">Next step</label><label for="s8" style="--k: 8">Next step</label><label for="s9" style="--k: 9">Next step</label><label for="s10" style="--k: 10">Next step</label><label for="s11" style="--k: 11">Next step</label><label for="s12" style="--k: 12">Next step</label><label for="s13" style="--k: 13">Next step</label><label for="s14" style="--k: 14">Next step</label><label for="s15" style="--k: 15">Next step</label><label for="s16" style="--k: 16">Next step</label><label for="s17" style="--k: 17">Next step</label><label for="s18" style="--k: 18">Next step</label><label for="s19" style="--k: 19">Next step</label></div><label class="again" for="s10">Start again</label></div>
+<p class="message"><span class="play">The agent decides to <b class="choice"></b>. You can also click a position to put the cube there.</span><span class="small">The cube is at the small goal: 0.1 points. The game is complete.</span><span class="large">The cube is at the large goal: 1 point. The game is complete.</span><span class="past">The cube is past the large goal. Start again.</span></p>
+</div>
+<div>
+<h2>Output of the network</h2>
+<div class="bar" style="--p: var(--p1)"><span>Left</span><i></i><b></b></div>
+<div class="bar" style="--p: var(--p0)"><span>Stay</span><i></i><b></b></div>
+<div class="bar" style="--p: var(--p2)"><span>Right</span><i></i><b></b></div>
+</div>
+</div>
+</form>
+<footer>The network learned to move right from all 20 positions. So from the start, it ignores the near goal and goes to the far one. If you put the cube to the left of the near goal, the game stops at that goal.<br><br>
+The network is the "Basic" agent from <a href="https://github.com/Unity-Technologies/ml-agents">Unity ML-Agents</a> (Apache 2.0). <a href="https://github.com/D-Nations/model2css">model2css</a> changed it to CSS. This page is not made by Unity.</footer>
+</main>
+</html>

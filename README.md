@@ -100,7 +100,15 @@ compiler, and not of the accuracy of the models. A "-" means that the column is 
 
 The models come from [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Apache 2.0),
 [hls4ml example-models](https://github.com/fastmachinelearning/example-models) (no license file) and
-[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). They are not in this repository.
+[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). The model files are not in this repository.
+
+## A game
+
+`examples/basic/index.html` is the "Basic" game of Unity ML-Agents. The trained agent moves a cube
+to one of two goals. The selected radio button is the state of the game, and the network selects
+which "Next step" label you can click.
+
+![The agent moves a cube to the far goal](examples/basic/screenshot.png)
 
 ## Tests
 
@@ -133,4 +141,5 @@ correct). The CSS is 10.8 MB, and one calculation takes approximately 0.35 secon
 ## License
 
 [MIT](LICENSE). The MNIST network in `examples/mnist` is from the ONNX Model Zoo, and its license is
-[Apache 2.0](examples/mnist/LICENSE).
+[Apache 2.0](examples/mnist/LICENSE). The network in `examples/basic/index.html` is from Unity ML-Agents,
+and its license is also [Apache 2.0](examples/basic/MODEL-LICENSE.md).

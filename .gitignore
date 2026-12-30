@@ -4,4 +4,4 @@ __pycache__/
 .venv/
 build/
 examples/mnist/data/
-examples/published/models/
+examples/*/models/
