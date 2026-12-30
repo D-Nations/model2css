@@ -94,3 +94,8 @@ correct). The CSS is 10.8 MB, and one calculation takes approximately 0.35 secon
 - **Size:** Chrome needs approximately 0.6 microseconds for each multiplication.
 - **Browsers:** Firefox and Safari are not tested. The sliders need scroll-driven animations.
 - **Forms:** the page maker accepts a maximum of 50 inputs. Write your own HTML for images.
+
+## License
+
+[MIT](LICENSE). The MNIST network in `examples/mnist` is from the ONNX Model Zoo, and its license is
+[Apache 2.0](examples/mnist/LICENSE).
