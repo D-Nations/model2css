@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model2css"
+version = "0.1.0"
+description = "Compile small trained machine learning models to HTML and CSS. No JavaScript."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=2"]
+
+[project.optional-dependencies]
+sklearn = ["scikit-learn>=1.5"]
+onnx = ["onnx>=1.16"]
+test = ["pytest", "playwright", "scikit-learn>=1.5", "onnx>=1.16", "onnxruntime"]
+
+[project.scripts]
+model2css = "model2css.__main__:main"
+
+[tool.setuptools]
+packages = ["model2css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
