@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Which iris is it?</title>
+<style>
+/* Made by model2css. Do not edit.
+   Inputs, on .model or its parent:
+     --x0: sepal length (cm)
+     --x1: sepal width (cm)
+     --x2: petal length (cm)
+     --x3: petal width (cm)
+   Outputs, on .model and its children: --class, --p0, --p1, --p2
+   Classes: 0 = setosa, 1 = versicolor, 2 = virginica */
+@property --x0{syntax:"<number>";inherits:true;initial-value:0}
+@property --x1{syntax:"<number>";inherits:true;initial-value:0}
+@property --x2{syntax:"<number>";inherits:true;initial-value:0}
+@property --x3{syntax:"<number>";inherits:true;initial-value:0}
+@property --n4{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9{syntax:"<number>";inherits:false;initial-value:0}
+@property --na{syntax:"<number>";inherits:false;initial-value:0}
+@property --nb{syntax:"<number>";inherits:false;initial-value:0}
+@property --nd{syntax:"<number>";inherits:false;initial-value:0}
+@property --nf{syntax:"<number>";inherits:false;initial-value:0}
+@property --ng{syntax:"<number>";inherits:false;initial-value:0}
+@property --nh{syntax:"<number>";inherits:false;initial-value:0}
+@property --nj{syntax:"<number>";inherits:false;initial-value:0}
+@property --nl{syntax:"<number>";inherits:false;initial-value:0}
+@property --nm{syntax:"<number>";inherits:false;initial-value:0}
+@property --nn{syntax:"<number>";inherits:false;initial-value:0}
+@property --no{syntax:"<number>";inherits:false;initial-value:0}
+@property --np{syntax:"<number>";inherits:false;initial-value:0}
+@property --nq{syntax:"<number>";inherits:false;initial-value:0}
+@property --nr{syntax:"<number>";inherits:false;initial-value:0}
+@property --ns{syntax:"<number>";inherits:false;initial-value:0}
+@property --nu{syntax:"<number>";inherits:false;initial-value:0}
+@property --nw{syntax:"<number>";inherits:false;initial-value:0}
+@property --nx{syntax:"<number>";inherits:false;initial-value:0}
+@property --nz{syntax:"<number>";inherits:false;initial-value:0}
+@property --n11{syntax:"<number>";inherits:false;initial-value:0}
+@property --n13{syntax:"<number>";inherits:false;initial-value:0}
+@property --n14{syntax:"<number>";inherits:false;initial-value:0}
+@property --n15{syntax:"<number>";inherits:false;initial-value:0}
+@property --n16{syntax:"<number>";inherits:false;initial-value:0}
+@property --n18{syntax:"<number>";inherits:false;initial-value:0}
+@property --n19{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1c{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1j{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1p{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1s{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1v{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1x{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n1z{syntax:"<number>";inherits:false;initial-value:0}
+@property --n20{syntax:"<number>";inherits:false;initial-value:0}
+@property --n23{syntax:"<number>";inherits:false;initial-value:0}
+@property --n24{syntax:"<number>";inherits:false;initial-value:0}
+@property --n25{syntax:"<number>";inherits:false;initial-value:0}
+@property --n27{syntax:"<number>";inherits:false;initial-value:0}
+@property --n28{syntax:"<number>";inherits:false;initial-value:0}
+@property --n29{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2c{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2f{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2j{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2o{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2q{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2s{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2u{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2v{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2x{syntax:"<number>";inherits:false;initial-value:0}
+@property --n2y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n30{syntax:"<number>";inherits:false;initial-value:0}
+@property --n32{syntax:"<number>";inherits:false;initial-value:0}
+@property --n33{syntax:"<number>";inherits:false;initial-value:0}
+@property --n34{syntax:"<number>";inherits:false;initial-value:0}
+@property --n35{syntax:"<number>";inherits:false;initial-value:0}
+@property --n36{syntax:"<number>";inherits:false;initial-value:0}
+@property --n38{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3f{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3j{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3p{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3q{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3s{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3u{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3w{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3x{syntax:"<number>";inherits:false;initial-value:0}
+@property --n3z{syntax:"<number>";inherits:false;initial-value:0}
+@property --n41{syntax:"<number>";inherits:false;initial-value:0}
+@property --n42{syntax:"<number>";inherits:false;initial-value:0}
+@property --n43{syntax:"<number>";inherits:false;initial-value:0}
+@property --n44{syntax:"<number>";inherits:false;initial-value:0}
+@property --n45{syntax:"<number>";inherits:false;initial-value:0}
+@property --n46{syntax:"<number>";inherits:false;initial-value:0}
+@property --n47{syntax:"<number>";inherits:false;initial-value:0}
+@property --n49{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4c{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4o{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4q{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4u{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4w{syntax:"<number>";inherits:false;initial-value:0}
+@property --n4z{syntax:"<number>";inherits:false;initial-value:0}
+@property --n50{syntax:"<number>";inherits:false;initial-value:0}
+@property --n51{syntax:"<number>";inherits:false;initial-value:0}
+@property --n52{syntax:"<number>";inherits:false;initial-value:0}
+@property --n54{syntax:"<number>";inherits:false;initial-value:0}
+@property --n56{syntax:"<number>";inherits:false;initial-value:0}
+@property --n58{syntax:"<number>";inherits:false;initial-value:0}
+@property --n59{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5f{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5j{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5o{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5p{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5q{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5s{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5v{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5x{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n5z{syntax:"<number>";inherits:false;initial-value:0}
+@property --n60{syntax:"<number>";inherits:false;initial-value:0}
+@property --n61{syntax:"<number>";inherits:false;initial-value:0}
+@property --n63{syntax:"<number>";inherits:false;initial-value:0}
+@property --n66{syntax:"<number>";inherits:false;initial-value:0}
+@property --n68{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6f{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6p{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6q{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6s{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6u{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6v{syntax:"<number>";inherits:false;initial-value:0}
+@property --n6y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n70{syntax:"<number>";inherits:false;initial-value:0}
+@property --n72{syntax:"<number>";inherits:false;initial-value:0}
+@property --n73{syntax:"<number>";inherits:false;initial-value:0}
+@property --n74{syntax:"<number>";inherits:false;initial-value:0}
+@property --n76{syntax:"<number>";inherits:false;initial-value:0}
+@property --n78{syntax:"<number>";inherits:false;initial-value:0}
+@property --n79{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7c{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7j{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7o{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7q{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7s{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7u{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7v{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7w{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7x{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n7z{syntax:"<number>";inherits:false;initial-value:0}
+@property --n80{syntax:"<number>";inherits:false;initial-value:0}
+@property --n83{syntax:"<number>";inherits:false;initial-value:0}
+@property --n85{syntax:"<number>";inherits:false;initial-value:0}
+@property --n86{syntax:"<number>";inherits:false;initial-value:0}
+@property --n87{syntax:"<number>";inherits:false;initial-value:0}
+@property --n88{syntax:"<number>";inherits:false;initial-value:0}
+@property --n89{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8d{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8f{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8j{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8l{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8n{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8p{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8u{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8w{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8x{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n8z{syntax:"<number>";inherits:false;initial-value:0}
+@property --n91{syntax:"<number>";inherits:false;initial-value:0}
+@property --n93{syntax:"<number>";inherits:false;initial-value:0}
+@property --n95{syntax:"<number>";inherits:false;initial-value:0}
+@property --n96{syntax:"<number>";inherits:false;initial-value:0}
+@property --n98{syntax:"<number>";inherits:false;initial-value:0}
+@property --n99{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9a{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9b{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9c{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9e{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9g{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9h{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9i{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9k{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9m{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9o{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9q{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9r{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9s{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9t{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9u{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9w{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9y{syntax:"<number>";inherits:false;initial-value:0}
+@property --n9z{syntax:"<number>";inherits:false;initial-value:0}
+@property --na0{syntax:"<number>";inherits:false;initial-value:0}
+@property --na2{syntax:"<number>";inherits:false;initial-value:0}
+@property --na4{syntax:"<number>";inherits:false;initial-value:0}
+@property --na5{syntax:"<number>";inherits:false;initial-value:0}
+@property --na6{syntax:"<number>";inherits:false;initial-value:0}
+@property --na8{syntax:"<number>";inherits:false;initial-value:0}
+@property --p0{syntax:"<number>";inherits:true;initial-value:0}
+@property --p1{syntax:"<number>";inherits:true;initial-value:0}
+@property --p2{syntax:"<number>";inherits:true;initial-value:0}
+@property --tad{syntax:"<number>";inherits:false;initial-value:0}
+@property --tad-0{syntax:"<number>";inherits:false;initial-value:0}
+@property --tad-1{syntax:"<number>";inherits:false;initial-value:0}
+@property --class{syntax:"<integer>";inherits:true;initial-value:0}
+.model{
+--n4:calc(min(1,1 + sign(.750000029 - var(--x3))));
+--n5:calc(1 - var(--n4));
+--n6:calc(min(1,1 + sign(4.85000014 - var(--x2))));
+--n7:calc(var(--n5)*var(--n6));
+--n8:calc(1 - var(--n4) - var(--n7));
+--n9:calc(min(1,1 + sign(1.65000003 - var(--x3))));
+--na:calc(var(--n7)*var(--n9));
+--nb:calc(var(--n7) - var(--na));
+--nd:calc(var(--nb)*min(1,1 + sign(3.00000012 - var(--x1))));
+--nf:calc(min(1,1 + sign(6.60000014 - var(--x0))));
+--ng:calc(var(--n8)*var(--nf));
+--nh:calc(var(--n8) - var(--ng));
+--nj:calc(var(--nh)*min(1,1 + sign(5.20000004 - var(--x2))));
+--nl:calc(min(1,1 + sign(.800000041 - var(--x3))));
+--nm:calc(1 - var(--nl));
+--nn:calc(min(1,1 + sign(1.75000006 - var(--x3))));
+--no:calc(var(--nm)*var(--nn));
+--np:calc(1 - var(--nl) - var(--no));
+--nq:calc(min(1,1 + sign(4.95000004 - var(--x2))));
+--nr:calc(var(--no)*var(--nq));
+--ns:calc(var(--no) - var(--nr));
+--nu:calc(var(--ns)*min(1,1 + sign(5.45000004 - var(--x2))));
+--nw:calc(min(1,1 + sign(1.90000003 - var(--x3))));
+--nx:calc(var(--np)*var(--nw));
+--nz:calc(var(--n6)*var(--nx));
+--n11:calc(min(1,1 + sign(5.54999995 - var(--x0))));
+--n13:calc(var(--nl)*var(--n11));
+--n14:calc(var(--n11) - var(--n13));
+--n15:calc(min(1,1 + sign(1.60000008 - var(--x3))));
+--n16:calc(var(--n14)*var(--n15));
+--n18:calc(min(1,1 + sign(1.55000001 - var(--x3))));
+--n19:calc((1 - var(--n11))*var(--n18));
+--n1a:calc(1 - var(--n11) - var(--n19));
+--n1b:calc(var(--n4)*var(--n19));
+--n1c:calc(var(--n19) - var(--n1b));
+--n1d:calc(min(1,1 + sign(5.00000023 - var(--x2))));
+--n1e:calc(var(--n1c)*var(--n1d));
+--n1h:calc(var(--n1a)*min(1,1 + sign(4.65000033 - var(--x2))));
+--n1i:calc(var(--n1a) - var(--n1h));
+--n1j:calc(min(1,1 + sign(1.69999999 - var(--x3))));
+--n1k:calc(var(--n1i)*var(--n1j));
+--n1m:calc(min(1,1 + sign(5.45000004 - var(--x0))));
+--n1n:calc(1 - var(--n1m));
+--n1p:calc(var(--n1m)*min(1,1 + sign(2.80000007 - var(--x1))));
+--n1r:calc(min(1,1 + sign(2.45000016 - var(--x1))));
+--n1s:calc(var(--n1p)*var(--n1r));
+--n1t:calc(var(--n1p) - var(--n1s));
+--n1v:calc(var(--n1t)*min(1,1 + sign(5.00000023 - var(--x0))));
+--n1x:calc(min(1,1 + sign(6.25000023 - var(--x0))));
+--n1y:calc(var(--n1n)*var(--n1x));
+--n1z:calc(1 - var(--n1m) - var(--n1y));
+--n20:calc(var(--n1j)*var(--n1y));
+--n23:calc(var(--n20)*min(1,1 + sign(.599999993 - var(--x3))));
+--n24:calc(var(--n20) - var(--n23));
+--n25:calc(var(--n9)*var(--n1z));
+--n27:calc(min(1,1 + sign(.700000017 - var(--x3))));
+--n28:calc(1 - var(--n27));
+--n29:calc(var(--nn)*var(--n28));
+--n2b:calc(min(1,1 + sign(5.04999995 - var(--x2))));
+--n2c:calc(var(--n29)*var(--n2b));
+--n2d:calc(var(--n29) - var(--n2c));
+--n2e:calc(var(--nq)*var(--n2c));
+--n2f:calc(var(--n2c) - var(--n2e));
+--n2g:calc(var(--n18)*var(--n2d));
+--n2h:calc(var(--n2d) - var(--n2g));
+--n2i:calc(var(--nm)*var(--nq));
+--n2j:calc(1 - var(--nl) - var(--n2i));
+--n2k:calc(min(1,1 + sign(4.95000004 - var(--x0))));
+--n2l:calc(var(--n2i)*var(--n2k));
+--n2m:calc(var(--n2i) - var(--n2l));
+--n2n:calc(min(1,1 + sign(1.35000008 - var(--x3))));
+--n2o:calc(var(--n2l)*var(--n2n));
+--n2q:calc(min(1,1 + sign(4.75000023 - var(--x2))));
+--n2r:calc(var(--n2m)*var(--n2q));
+--n2s:calc(var(--n2m) - var(--n2r));
+--n2t:calc(var(--n28)*var(--n2q));
+--n2u:calc(1 - var(--n27) - var(--n2t));
+--n2v:calc(var(--n2k)*var(--n2t));
+--n2x:calc(min(1,1 + sign(5.14999985 - var(--x2))));
+--n2y:calc(var(--n2u)*var(--n2x));
+--n30:calc(var(--nf)*var(--n2y));
+--n32:calc(min(1,1 + sign(2.60000002 - var(--x2))));
+--n33:calc(1 - var(--n32));
+--n34:calc(var(--n2q)*var(--n33));
+--n35:calc(1 - var(--n32) - var(--n34));
+--n36:calc(var(--n2x)*var(--n35));
+--n38:calc(var(--nn)*var(--n36));
+--n3a:calc(var(--n1x)*var(--n28));
+--n3b:calc(1 - var(--n27) - var(--n3a));
+--n3d:calc(var(--n3a)*min(1,1 + sign(4.79999995 - var(--x2))));
+--n3e:calc(var(--n3a) - var(--n3d));
+--n3f:calc(var(--n2k)*var(--n3d));
+--n3h:calc(min(1,1 + sign(2.64999997 - var(--x1))));
+--n3i:calc(var(--n3e)*var(--n3h));
+--n3j:calc(var(--n3e) - var(--n3i));
+--n3k:calc(var(--n2b)*var(--n3b));
+--n3m:calc(min(1,1 + sign(6.35000014 - var(--x0))));
+--n3n:calc(var(--n3k)*var(--n3m));
+--n3p:calc(var(--nq)*var(--n33));
+--n3q:calc(1 - var(--n32) - var(--n3p));
+--n3r:calc(min(1,1 + sign(5.95000004 - var(--x0))));
+--n3s:calc(var(--n3p)*var(--n3r));
+--n3t:calc(var(--n3p) - var(--n3s));
+--n3u:calc(var(--n9)*var(--n3t));
+--n3w:calc(var(--nf)*var(--n3q));
+--n3x:calc(var(--n3q) - var(--n3w));
+--n3z:calc(var(--n3x)*min(1,1 + sign(6.75000023 - var(--x0))));
+--n41:calc(var(--nm)*var(--n2q));
+--n42:calc(1 - var(--nl) - var(--n41));
+--n43:calc(var(--nn)*var(--n42));
+--n44:calc(var(--n42) - var(--n43));
+--n45:calc(var(--nq)*var(--n43));
+--n46:calc(var(--n43) - var(--n45));
+--n47:calc(var(--n3r)*var(--n44));
+--n49:calc(var(--nq)*var(--n35));
+--n4a:calc(var(--n35) - var(--n49));
+--n4c:calc(var(--n49)*min(1,1 + sign(3.05000007 - var(--x1))));
+--n4e:calc(var(--n1j)*var(--n4a));
+--n4g:calc(var(--nm)*var(--n1r));
+--n4h:calc(1 - var(--nl) - var(--n4g));
+--n4i:calc(var(--n2q)*var(--n4g));
+--n4k:calc(var(--n15)*var(--n4h));
+--n4l:calc(var(--n4h) - var(--n4k));
+--n4m:calc(var(--n1d)*var(--n4k));
+--n4o:calc(var(--nn)*var(--n4l));
+--n4q:calc(var(--nl)*var(--n1m));
+--n4r:calc(var(--n1m) - var(--n4q));
+--n4t:calc(var(--n4r)*min(1,1 + sign(4.20000004 - var(--x2))));
+--n4u:calc(var(--n4r) - var(--n4t));
+--n4w:calc(var(--n4u)*min(1,1 + sign(2.75000012 - var(--x1))));
+--n4z:calc(var(--n1n)*min(1,1 + sign(4.90000033 - var(--x2))));
+--n50:calc(1 - var(--n1m) - var(--n4z));
+--n51:calc(min(1,1 + sign(3.60000002 - var(--x1))));
+--n52:calc(var(--n4z)*var(--n51));
+--n54:calc(var(--n1j)*var(--n50));
+--n56:calc(var(--n18)*var(--n54));
+--n58:calc(var(--n1j)*var(--n33));
+--n59:calc(1 - var(--n32) - var(--n58));
+--n5b:calc(var(--n58)*min(1,1 + sign(7.00000023 - var(--x0))));
+--n5d:calc(var(--n1d)*var(--n5b));
+--n5e:calc(var(--n5b) - var(--n5d));
+--n5f:calc(var(--n1m)*var(--n32));
+--n5g:calc(var(--n1m) - var(--n5f));
+--n5h:calc(var(--n1r)*var(--n5g));
+--n5i:calc(var(--n5g) - var(--n5h));
+--n5j:calc(var(--n15)*var(--n5i));
+--n5l:calc(var(--n6)*var(--n1n));
+--n5m:calc(1 - var(--n1m) - var(--n5l));
+--n5n:calc(min(1,1 + sign(2.50000012 - var(--x2))));
+--n5o:calc(var(--n5l)*var(--n5n));
+--n5p:calc(var(--n5l) - var(--n5o));
+--n5q:calc(var(--n2q)*var(--n5p));
+--n5r:calc(var(--n5p) - var(--n5q));
+--n5s:calc(var(--nn)*var(--n5m));
+--n5v:calc(var(--n5s)*min(1,1 + sign(6.20000004 - var(--x0))));
+--n5x:calc(var(--n6)*var(--n2i));
+--n5y:calc(var(--n2i) - var(--n5x));
+--n5z:calc(var(--n15)*var(--n5x));
+--n60:calc(var(--n5x) - var(--n5z));
+--n61:calc(var(--n9)*var(--n5y));
+--n63:calc(var(--n2j)*var(--n2x));
+--n66:calc(var(--n63)*min(1,1 + sign(1.80000001 - var(--x3))));
+--n68:calc(min(1,1 + sign(5.85000014 - var(--x0))));
+--n6a:calc(var(--nl)*var(--n68));
+--n6b:calc(var(--n68) - var(--n6a));
+--n6d:calc(var(--n6b)*min(1,1 + sign(4.35000014 - var(--x2))));
+--n6f:calc(var(--n1j)*(1 - var(--n68)));
+--n6g:calc(1 - var(--n68) - var(--n6f));
+--n6h:calc(min(1,1 + sign(5.35000014 - var(--x2))));
+--n6i:calc(var(--n6f)*var(--n6h));
+--n6k:calc(var(--nq)*var(--n6i));
+--n6l:calc(var(--n6i) - var(--n6k));
+--n6n:calc(var(--n6g)*min(1,1 + sign(6.00000023 - var(--x0))));
+--n6p:calc(min(1,1 + sign(3.10000002 - var(--x1))));
+--n6q:calc(var(--n6n)*var(--n6p));
+--n6s:calc(min(1,1 + sign(2.44999993 - var(--x2))));
+--n6t:calc(var(--n1m)*var(--n6s));
+--n6u:calc(var(--n1m) - var(--n6t));
+--n6v:calc(var(--n2k)*var(--n6u));
+--n6y:calc(var(--n6v)*min(1,1 + sign(3.89999997 - var(--x2))));
+--n70:calc(var(--n51)*var(--n5l));
+--n72:calc(var(--n1j)*var(--n70));
+--n73:calc(var(--n70) - var(--n72));
+--n74:calc(var(--n5s)*var(--n6h));
+--n76:calc(min(1,1 + sign(2.35000002 - var(--x2))));
+--n78:calc(var(--n6)*(1 - var(--n76)));
+--n79:calc(1 - var(--n76) - var(--n78));
+--n7a:calc(var(--n2q)*var(--n78));
+--n7b:calc(var(--n78) - var(--n7a));
+--n7c:calc(var(--n9)*var(--n7a));
+--n7e:calc(var(--n6p)*var(--n7b));
+--n7g:calc(var(--n18)*var(--n79));
+--n7j:calc(var(--n7g)*min(1,1 + sign(2.35000002 - var(--x1))));
+--n7k:calc(var(--n7g) - var(--n7j));
+--n7l:calc(1 - var(--n6s));
+--n7m:calc(var(--n2b)*var(--n7l));
+--n7o:calc(var(--nn)*var(--n7m));
+--n7q:calc(var(--n2k)*var(--n7o));
+--n7r:calc(var(--n7o) - var(--n7q));
+--n7s:calc(min(1,1 + sign(2.69999993 - var(--x2))));
+--n7u:calc(var(--n6)*(1 - var(--n7s)));
+--n7v:calc(1 - var(--n7s) - var(--n7u));
+--n7w:calc(var(--n2k)*var(--n7u));
+--n7x:calc(var(--n7u) - var(--n7w));
+--n7y:calc(var(--n1j)*var(--n7x));
+--n7z:calc(var(--n7x) - var(--n7y));
+--n80:calc(var(--nn)*var(--n7v));
+--n83:calc(var(--n80)*min(1,1 + sign(6.50000023 - var(--x0))));
+--n85:calc(var(--n1j)*var(--n7l));
+--n86:calc(1 - var(--n6s) - var(--n85));
+--n87:calc(min(1,1 + sign(1.34999996 - var(--x3))));
+--n88:calc(var(--n85)*var(--n87));
+--n89:calc(var(--n85) - var(--n88));
+--n8a:calc(var(--nq)*var(--n89));
+--n8b:calc(var(--n89) - var(--n8a));
+--n8d:calc(var(--n86)*min(1,1 + sign(3.14999997 - var(--x1))));
+--n8e:calc(var(--n86) - var(--n8d));
+--n8f:calc(var(--nw)*var(--n8e));
+--n8h:calc(var(--n5)*var(--n9));
+--n8i:calc(1 - var(--n4) - var(--n8h));
+--n8j:calc(var(--n87)*var(--n8h));
+--n8k:calc(var(--n8h) - var(--n8j));
+--n8l:calc(var(--n3m)*var(--n8k));
+--n8n:calc(var(--nn)*var(--n8i));
+--n8p:calc(var(--n2q)*var(--n8n));
+--n8r:calc(var(--n9)*var(--n41));
+--n8t:calc(min(1,1 + sign(7.04999995 - var(--x0))));
+--n8u:calc(var(--n43)*var(--n8t));
+--n8w:calc(1 - var(--n5n));
+--n8x:calc(var(--nn)*var(--n8w));
+--n8y:calc(1 - var(--n5n) - var(--n8x));
+--n8z:calc(var(--n2b)*var(--n8x));
+--n91:calc(var(--n6)*var(--n8y));
+--n93:calc(var(--n6p)*var(--n91));
+--n95:calc(var(--n9)*var(--nm));
+--n96:calc(1 - var(--nl) - var(--n95));
+--n98:calc(var(--n95)*min(1,1 + sign(1.44999999 - var(--x3))));
+--n99:calc(var(--n95) - var(--n98));
+--n9a:calc(var(--nq)*var(--n99));
+--n9b:calc(var(--n99) - var(--n9a));
+--n9c:calc(var(--n6)*var(--n96));
+--n9e:calc(var(--n6p)*var(--n9c));
+--n9g:calc(var(--nn)*var(--n7l));
+--n9h:calc(1 - var(--n6s) - var(--n9g));
+--n9i:calc(var(--n8t)*var(--n9g));
+--n9k:calc(var(--n3h)*var(--n9i));
+--n9m:calc(var(--n6)*var(--n9h));
+--n9o:calc(var(--n3r)*var(--n9m));
+--n9q:calc(var(--n58)*var(--n87));
+--n9r:calc(var(--n58) - var(--n9q));
+--n9s:calc(var(--nq)*var(--n9r));
+--n9t:calc(var(--n9r) - var(--n9s));
+--n9u:calc(var(--n3r)*var(--n59));
+--n9w:calc(var(--n6p)*var(--n9u));
+--n9y:calc(var(--n2q)*var(--n8w));
+--n9z:calc(1 - var(--n5n) - var(--n9y));
+--na0:calc(var(--n2k)*var(--n9y));
+--na2:calc(var(--n2n)*var(--na0));
+--na4:calc(var(--nn)*var(--n9z));
+--na5:calc(var(--n9z) - var(--na4));
+--na6:calc(var(--n18)*var(--na4));
+--na8:calc(var(--n3r)*var(--na5));
+--p0:calc(.0666666667*var(--n4) + .233333333*var(--nl) + .0333333333*var(--n13) + .0333333333*var(--n1b) + .0333333333*(var(--n1m) - var(--n1p)) + .0333333333*var(--n23) + .1*var(--n27) + .166666667*var(--n32) + .0333333333*var(--n4q) + .0333333333*(var(--n4z) - var(--n52)) + .0333333333*var(--n5f) + .0333333333*var(--n5o) + .0333333333*var(--n6a) + .0333333333*var(--n6t) + .0333333333*(var(--n5l) - var(--n70)) + .0333333333*var(--n76) + .1*var(--n6s) + .0333333333*var(--n7s) + .0666666667*var(--n5n));
+--p1:calc(.0333333333*var(--na) + .0333333333*(var(--nb) - var(--nd)) + .0333333333*var(--nj) + .0333333333*var(--nr) + .02*var(--nu) + .0111111111*var(--nz) + .0333333333*var(--n16) + .0333333333*var(--n1e) + .0333333333*var(--n1h) + .00833333333*var(--n1k) + .0333333333*var(--n1s) + .0333333333*(var(--n1t) - var(--n1v)) + .0325396825*var(--n24) + .0333333333*var(--n25) + .0333333333*var(--n2e) + .025*var(--n2f) + .0222222222*var(--n2h) + .0333333333*var(--n2o) + .0333333333*var(--n2r) + .0166666667*var(--n2s) + .0333333333*(var(--n2t) - var(--n2v)) + .00151515152*var(--n30) + .0333333333*(var(--n2y) - var(--n30)) + .0666666667*var(--n34) + .0166666667*var(--n38) + .00833333333*var(--n3f) + .0333333333*(var(--n3d) - var(--n3f)) + .0111111111*var(--n3j) + .0166666667*var(--n3n) + .0333333333*(var(--n3k) - var(--n3n)) + .0333333333*var(--n3s) + .0333333333*var(--n3u) + .00666666667*var(--n3z) + .0333333333*var(--n41) + .0333333333*var(--n45) + .00952380952*var(--n46) + .00256410256*var(--n47) + .00740740741*var(--n4c) + .0333333333*(var(--n49) - var(--n4c)) + .00416666667*var(--n4e) + .0333333333*var(--n4i) + .0333333333*var(--n4m) + .0133333333*var(--n4o) + .0333333333*var(--n4t) + .0333333333*(var(--n4u) - var(--n4w)) + .0333333333*var(--n52) + .0333333333*(var(--n54) - var(--n56)) + .0333333333*var(--n5d) + .0111111111*var(--n5e) + .0333333333*var(--n5h) + .0333333333*var(--n5j) + .0333333333*var(--n5q) + .02*var(--n5r) + .0333333333*(var(--n5s) - var(--n5v)) + .0333333333*var(--n5z) + .02*var(--n60) + .0333333333*var(--n61) + .0222222222*var(--n66) + .0333333333*var(--n6d) + .0333333333*var(--n6k) + .0222222222*var(--n6l) + .0333333333*(var(--n6n) - var(--n6q)) + .0333333333*var(--n6y) + .0333333333*(var(--n6u) - var(--n6v)) + .0333333333*var(--n72) + .0166666667*var(--n73) + .0333333333*var(--n74) + .0333333333*var(--n7c) + .0333333333*(var(--n7b) - var(--n7e)) + .00666666667*var(--n7k) + .00833333333*var(--n7q) + .0327160494*var(--n7r) + .0333333333*var(--n7y) + .0166666667*var(--n7z) + .0333333333*(var(--n80) - var(--n83)) + .0333333333*var(--n88) + .0333333333*var(--n8a) + .00666666667*var(--n8b) + .0333333333*var(--n8f) + .0333333333*var(--n8j) + .0272727273*var(--n8l) + .0333333333*(var(--n8k) - var(--n8l)) + .0333333333*(var(--n8n) - var(--n8p)) + .0333333333*var(--n8r) + .0333333333*var(--n8u) + .0333333333*var(--n8z) + .0333333333*(var(--n91) - var(--n93)) + .0333333333*var(--n98) + .0333333333*var(--n9a) + .0133333333*var(--n9b) + .0333333333*(var(--n9c) - var(--n9e)) + .0263157895*var(--n9k) + .0333333333*(var(--n9i) - var(--n9k)) + .0333333333*var(--n9o) + .0333333333*var(--n9q) + .0333333333*var(--n9s) + .0037037037*var(--n9t) + .0333333333*(var(--n9u) - var(--n9w)) + .0333333333*var(--na2) + .0333333333*(var(--n9y) - var(--na0)) + .00833333333*var(--na6) + .0333333333*(var(--na4) - var(--na6)) + .00476190476*var(--na8));
+--p2:calc(.0333333333*var(--nd) + .0333333333*var(--ng) + .0333333333*(var(--nh) - var(--nj)) + .0133333333*var(--nu) + .0333333333*(var(--ns) - var(--nu)) + .0222222222*var(--nz) + .0333333333*(var(--nx) - var(--nz)) + .0333333333*(var(--np) - var(--nx)) + .0333333333*(var(--n14) - var(--n16)) + .0333333333*(var(--n1c) - var(--n1e)) + .025*var(--n1k) + .0333333333*(var(--n1i) - var(--n1k)) + .0333333333*var(--n1v) + .000793650794*var(--n24) + .0333333333*(var(--n1y) - var(--n20)) + .0333333333*(var(--n1z) - var(--n25)) + .00833333333*var(--n2f) + .0333333333*var(--n2g) + .0111111111*var(--n2h) + .0333333333*(1 - var(--n27) - var(--n29)) + .0333333333*(var(--n2l) - var(--n2o)) + .0166666667*var(--n2s) + .0333333333*var(--n2j) + .0333333333*var(--n2v) + .0318181818*var(--n30) + .0333333333*(var(--n2u) - var(--n2y)) + .0166666667*var(--n38) + .0333333333*(var(--n36) - var(--n38)) + .0333333333*(var(--n35) - var(--n36)) + .025*var(--n3f) + .0333333333*var(--n3i) + .0222222222*var(--n3j) + .0166666667*var(--n3n) + .0333333333*(var(--n3b) - var(--n3k)) + .0333333333*(var(--n3t) - var(--n3u)) + .0333333333*var(--n3w) + .0266666667*var(--n3z) + .0333333333*(var(--n3x) - var(--n3z)) + .0238095238*var(--n46) + .0307692308*var(--n47) + .0333333333*(var(--n44) - var(--n47)) + .0259259259*var(--n4c) + .0291666667*var(--n4e) + .0333333333*(var(--n4a) - var(--n4e)) + .0333333333*(var(--n4g) - var(--n4i)) + .0333333333*(var(--n4k) - var(--n4m)) + .02*var(--n4o) + .0333333333*(var(--n4l) - var(--n4o)) + .0333333333*var(--n4w) + .0333333333*var(--n56) + .0333333333*(var(--n50) - var(--n54)) + .0222222222*var(--n5e) + .0333333333*(var(--n58) - var(--n5b)) + .0333333333*var(--n59) + .0333333333*(var(--n5i) - var(--n5j)) + .0133333333*var(--n5r) + .0333333333*var(--n5v) + .0666666667*(var(--n5m) - var(--n5s)) + .0133333333*var(--n60) + .0333333333*(var(--n5y) - var(--n61)) + .0111111111*var(--n66) + .0333333333*(var(--n63) - var(--n66)) + .0333333333*(var(--n2j) - var(--n63)) + .0333333333*(var(--n6b) - var(--n6d)) + .0111111111*var(--n6l) + .0333333333*(var(--n6f) - var(--n6i)) + .0333333333*var(--n6q) + .0333333333*(var(--n6g) - var(--n6n)) + .0333333333*(var(--n6v) - var(--n6y)) + .0166666667*var(--n73) + .0333333333*(var(--n5s) - var(--n74)) + .0333333333*(var(--n7a) - var(--n7c)) + .0333333333*var(--n7e) + .0333333333*var(--n7j) + .0266666667*var(--n7k) + .0333333333*(var(--n79) - var(--n7g)) + .025*var(--n7q) + .000617283951*var(--n7r) + .0333333333*(var(--n7m) - var(--n7o)) + .0333333333*(1 - var(--n6s) - var(--n7m)) + .0333333333*var(--n7w) + .0166666667*var(--n7z) + .0333333333*var(--n83) + .0333333333*(var(--n7v) - var(--n80)) + .0266666667*var(--n8b) + .0333333333*var(--n8d) + .0333333333*(var(--n8e) - var(--n8f)) + .00606060606*var(--n8l) + .0333333333*var(--n8p) + .0333333333*(var(--n8i) - var(--n8n)) + .0333333333*(var(--n41) - var(--n8r)) + .0333333333*(var(--n43) - var(--n8u)) + .0333333333*var(--n44) + .0333333333*(var(--n8x) - var(--n8z)) + .0333333333*var(--n93) + .0333333333*(var(--n8y) - var(--n91)) + .02*var(--n9b) + .0333333333*var(--n9e) + .0333333333*(var(--n96) - var(--n9c)) + .00701754386*var(--n9k) + .0333333333*(var(--n9g) - var(--n9i)) + .0333333333*(var(--n9m) - var(--n9o)) + .0333333333*(var(--n9h) - var(--n9m)) + .0296296296*var(--n9t) + .0333333333*var(--n9w) + .0333333333*(var(--n59) - var(--n9u)) + .0333333333*(var(--na0) - var(--na2)) + .025*var(--na6) + .0285714286*var(--na8) + .0333333333*(var(--na5) - var(--na8)));
+--tad:max(var(--p0),var(--p1),var(--p2));
+--tad-0:max(0,sign(var(--tad) - var(--p0) - 1e-09));
+--tad-1:calc(var(--tad-0)*max(0,sign(var(--tad) - var(--p1) - 1e-09)));
+--class:calc(var(--tad-0) + var(--tad-1))
+}
+
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1f; background: #fff }
+fieldset { border: 0; padding: 0; margin: 0 0 1rem }
+legend, .name { font-weight: 600; padding: 0 }
+label { margin-right: 1rem }
+.name { display: flex; margin: 0; justify-content: space-between }
+.name output { font-weight: 400; font-variant-numeric: tabular-nums }
+input[type=range] { appearance: none; width: 100%; height: 24px; margin: 0; overflow: hidden; border-radius: 12px; background: #dcdce4 }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #3b5bdb }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #3b5bdb }
+.answer { font-size: 2rem; font-weight: 700; margin: 1.5rem 0 .5rem }
+.bar { display: grid; grid-template-columns: 9rem 1fr 3rem; gap: .5rem; align-items: center }
+.bar i { height: .75rem; border-radius: 6px; background: #3b5bdb; transform-origin: left }
+.bar b { font-weight: 400; text-align: right }
+.old { display: none; padding: .75rem; border-radius: 8px; background: #ffe8cc }
+@supports not (animation-timeline: view()) { .old { display: block } }
+@media (prefers-color-scheme: dark) { body { color: #ececf1; background: #17171c } input[type=range] { background: #3a3a45 } .old { color: #1b1b1f } }
+@counter-style sign { system: fixed 0; symbols: "" "-" }
+@property --x0-raw { syntax: "<number>"; inherits: true; initial-value: 5.8 }
+@keyframes x0 { from { --x0-raw: 7.9 } to { --x0-raw: 4.2 } }
+@property --x0-q { syntax: "<integer>"; inherits: false; initial-value: 0 }
+@counter-style d1 { system: extends decimal; pad: 1 "0" }
+@property --x1-raw { syntax: "<number>"; inherits: true; initial-value: 3.0 }
+@keyframes x1 { from { --x1-raw: 4.4 } to { --x1-raw: 2.0 } }
+@property --x1-q { syntax: "<integer>"; inherits: false; initial-value: 0 }
+@property --x2-raw { syntax: "<number>"; inherits: true; initial-value: 4.3 }
+@keyframes x2 { from { --x2-raw: 6.9 } to { --x2-raw: 1.0 } }
+@property --x2-q { syntax: "<integer>"; inherits: false; initial-value: 0 }
+@property --x3-raw { syntax: "<number>"; inherits: true; initial-value: 1.3 }
+@keyframes x3 { from { --x3-raw: 2.5 } to { --x3-raw: 0.1 } }
+@property --x3-q { syntax: "<integer>"; inherits: false; initial-value: 0 }
+@counter-style classes { system: fixed 0; symbols: "setosa" "versicolor" "virginica" }
+.form { --x0: calc(4.2 + round((var(--x0-raw) - 4.2)/0.1, 1)*0.1) }
+#x0::-webkit-slider-thumb { view-timeline: --x0-t inline }
+.v0::before { --x0-q: calc(var(--x0)*10); counter-reset: s calc((1 - sign(var(--x0-q)))/2 - .1) i round(down, max(var(--x0-q), -1*var(--x0-q))/10, 1) f mod(max(var(--x0-q), -1*var(--x0-q)), 10); content: counter(s, sign) counter(i) "." counter(f, d1) }
+.form { --x1: calc(2.0 + round((var(--x1-raw) - 2.0)/0.1, 1)*0.1) }
+#x1::-webkit-slider-thumb { view-timeline: --x1-t inline }
+.v1::before { --x1-q: calc(var(--x1)*10); counter-reset: s calc((1 - sign(var(--x1-q)))/2 - .1) i round(down, max(var(--x1-q), -1*var(--x1-q))/10, 1) f mod(max(var(--x1-q), -1*var(--x1-q)), 10); content: counter(s, sign) counter(i) "." counter(f, d1) }
+.form { --x2: calc(1.0 + round((var(--x2-raw) - 1.0)/0.1, 1)*0.1) }
+#x2::-webkit-slider-thumb { view-timeline: --x2-t inline }
+.v2::before { --x2-q: calc(var(--x2)*10); counter-reset: s calc((1 - sign(var(--x2-q)))/2 - .1) i round(down, max(var(--x2-q), -1*var(--x2-q))/10, 1) f mod(max(var(--x2-q), -1*var(--x2-q)), 10); content: counter(s, sign) counter(i) "." counter(f, d1) }
+.form { --x3: calc(0.1 + round((var(--x3-raw) - 0.1)/0.1, 1)*0.1) }
+#x3::-webkit-slider-thumb { view-timeline: --x3-t inline }
+.v3::before { --x3-q: calc(var(--x3)*10); counter-reset: s calc((1 - sign(var(--x3-q)))/2 - .1) i round(down, max(var(--x3-q), -1*var(--x3-q))/10, 1) f mod(max(var(--x3-q), -1*var(--x3-q)), 10); content: counter(s, sign) counter(i) "." counter(f, d1) }
+@supports (animation-timeline: view()) { .form { timeline-scope: --x0-t, --x1-t, --x2-t, --x3-t; animation: x0 1ms linear both, x1 1ms linear both, x2 1ms linear both, x3 1ms linear both; animation-timeline: --x0-t, --x1-t, --x2-t, --x3-t; animation-range: entry 100% exit 0% } }
+.answer::before { counter-reset: c var(--class); content: counter(c, classes) }
+.b0 { transform: scaleX(var(--p0)) }
+.t0::before { counter-reset: c calc(100*var(--p0)); content: counter(c) "%" }
+.b1 { transform: scaleX(var(--p1)) }
+.t1::before { counter-reset: c calc(100*var(--p1)); content: counter(c) "%" }
+.b2 { transform: scaleX(var(--p2)) }
+.t2::before { counter-reset: c calc(100*var(--p2)); content: counter(c) "%" }
+</style>
+<h1>Which iris is it?</h1>
+<p class="old">The sliders need a browser with scroll-driven animations.</p>
+<form class="form">
+<fieldset><label class="name" for="x0">sepal length (cm)<output class="v0"></output></label><input type="range" id="x0" min="4.2" max="7.9" step="0.1" value="5.8"></fieldset>
+<fieldset><label class="name" for="x1">sepal width (cm)<output class="v1"></output></label><input type="range" id="x1" min="2.0" max="4.4" step="0.1" value="3.0"></fieldset>
+<fieldset><label class="name" for="x2">petal length (cm)<output class="v2"></output></label><input type="range" id="x2" min="1.0" max="6.9" step="0.1" value="4.3"></fieldset>
+<fieldset><label class="name" for="x3">petal width (cm)<output class="v3"></output></label><input type="range" id="x3" min="0.1" max="2.5" step="0.1" value="1.3"></fieldset>
+<div class="model"><div class="answer"></div><div class="bar"><span>setosa</span><i class="b0"></i><b class="t0"></b></div><div class="bar"><span>versicolor</span><i class="b1"></i><b class="t1"></b></div><div class="bar"><span>virginica</span><i class="b2"></i><b class="t2"></b></div></div>
+</form>
+</html>
