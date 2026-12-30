@@ -3,8 +3,8 @@
 A node that is used more than one time becomes a registered property (@property). The
 browser then calculates it one time. Without the registration, CSS copies the text of
 the expression into each place that uses it, and the size can grow exponentially.
-But Chrome rounds the value of a registered property to 6 significant digits when a
-different expression uses it. So results can have a relative error of about 1e-6 for each
+But Chrome and WebKit round the value of a registered property to 6 significant digits when a
+different expression uses it, and Firefox uses float32. So results can have a relative error of about 1e-6 for each
 layer, and an input can have a maximum of 6 digits.
 A node that is used one time goes directly into the expression that uses it.
 """
@@ -76,8 +76,8 @@ class Writer:
         if op in ("mul", "div"):
             self.multiplications += 1
             return f"{self.group(a[0])}{'*' if op == 'mul' else '/'}{self.group(a[1])}", False
-        if op == "exp":
-            return f"exp({self.code[a[0]]})", True
+        if op in ("exp", "log"):
+            return f"{op}({self.code[a[0]]})", True
         raise AssertionError(op)
 
     def argmax(self, n, name, inherits):

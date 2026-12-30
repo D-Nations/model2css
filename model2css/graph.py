@@ -10,11 +10,14 @@ nodes are made one time. Each operation has a direct equivalent in CSS:
     mul     (a, b)               a*b
     div     (a, b)               a/b
     exp     (a,)                 exp(a)
+    log     (a,)                 log(a)
     argmax  (tolerance, a, ...)  the index of the first highest value
 
 Importers use NumPy object arrays of node numbers (class Node) as tensors.
 """
+import math
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 import numpy as np
 
@@ -60,10 +63,31 @@ def round_layer(w, digits):
     return np.round(w, digits - 1 - int(np.floor(np.log10(top))))
 
 
+def threshold(t, single=True):
+    """A number that decides x <= t correctly in all browsers, for an input x.
+
+    An input has a maximum of 6 significant digits. Chrome and WebKit calculate with float64,
+    Firefox with float32, and tree libraries usually change x to float32 first (single).
+    So 1.8 <= 1.79999995 is true in some of them. This function finds the largest number with 6 digits
+    for which the library says "yes", and adds half of the distance to the next one."""
+    if t == 0 or not math.isfinite(t):
+        return float(t)
+    size = math.nextafter(-t, 0) if t < 0 else t
+    unit = Decimal(10) ** (math.floor(math.log10(size)) - 5)
+    n = math.floor(Decimal(t) / unit) + 1
+    while (float(np.float32(float(n * unit))) if single else float(n * unit)) > t:
+        n -= 1
+    return float((n + Decimal("0.5")) * unit)
+
+
+TIE = 1e-9  # Averages of trees are often equal, but not in the last digits.
+
+
 class Graph:
     def __init__(self):
         self.nodes = []   # (operation, arguments)
         self.known = {}
+        self.softmaxes = {}  # the results of softmax() -> its inputs
         self.outputs = {}  # name -> node
         self.classes = None  # the names of the classes, for a classifier
         self.inputs = []   # Number and Category objects, if the importer knows them
@@ -85,14 +109,15 @@ class Graph:
     def add_inputs(self, n):
         return tensor([self.input(i) for i in range(n)], (n,))
 
-    def linear(self, nodes, weights, bias=0.0):
+    def linear(self, nodes, weights, bias=0.0, fold=False):
+        """fold: put a sum with many terms into this node. Use it only if no other node uses the sum,
+        because its weights are then in the CSS two times."""
         terms = {}
         bias = float(bias)
         pairs = [(n, float(w)) for n, w in zip(nodes, weights) if w != 0]
         for n, w in pairs:
             op, args = self.nodes[n]
-            # Fold a linear node into this one, if the number of terms does not increase.
-            if op == "linear" and (len(args[0]) <= 1 or len(pairs) == 1):
+            if op == "linear" and (len(args[0]) <= 1 or fold and len(pairs) == 1):
                 bias += w * args[2]
                 for m, v in zip(args[0], args[1]):
                     terms[m] = terms.get(m, 0.0) + w * v
@@ -116,12 +141,13 @@ class Graph:
     def relu(self, a):
         return self.max([self.const(0), a])
 
-    def le(self, a, threshold):
+    def le(self, a, t, single=True):
+        """single: the library changes a to float32 before it calculates a <= t."""
         op, args = self.nodes[a]
         if op == "linear" and len(args[0]) == 1 and args[1][0] > 0:
             # w*x + b <= t is the same as x <= (t - b)/w, and x has no rounding error.
-            return self.le(args[0][0], (threshold - args[2]) / args[1][0])
-        return self.node("le", a, float(threshold))
+            return self.le(args[0][0], (t - args[2]) / args[1][0], False)
+        return self.node("le", a, threshold(float(t), single) if op == "input" else float(t))
 
     def mul(self, a, b):
         return self.node("mul", min(a, b), max(a, b))
@@ -132,7 +158,16 @@ class Graph:
     def exp(self, a):
         return self.node("exp", a)
 
+    def log(self, a):
+        return self.node("log", a)
+
     def argmax(self, nodes, tolerance=0.0):
+        """log() and softmax() do not change the position of the highest value, so remove them."""
+        found = [self.nodes[n] for n in nodes]
+        if all(op == "log" for op, _ in found):
+            return self.argmax([a[0] for _, a in found], tolerance)
+        if len(nodes) > 1 and tuple(nodes) in self.softmaxes:
+            return self.argmax(self.softmaxes[tuple(nodes)], tolerance)
         return self.node("argmax", float(tolerance), *nodes)
 
     # Parts that more than one importer uses
@@ -153,7 +188,24 @@ class Graph:
         top = self.max(nodes)  # exp() of a large number is infinity. The highest one is now exp(0).
         e = [self.exp(self.linear([n, top], [1, -1])) for n in nodes]
         total = self.linear(e, [1] * len(e))
-        return [self.div(n, total) for n in e]
+        out = [self.div(n, total) for n in e]
+        self.softmaxes[tuple(out)] = list(nodes)
+        return out
+
+    def tree(self, x, left, right, feature, limit, root=0, single=True):
+        """A decision tree: go to the left if x[feature] <= limit. left is -1 for a leaf.
+        Gives [(node that is 1 in this leaf and 0 in all others, leaf number)]."""
+        leaves, stack = [], [(root, None)]
+        while stack:
+            i, here = stack.pop()
+            if left[i] == -1:
+                leaves.append((self.const(1) if here is None else here, i))
+                continue
+            yes = self.le(x[feature[i]], limit[i], single)
+            a = yes if here is None else self.mul(here, yes)
+            b = self.linear([yes], [-1], 1) if here is None else self.linear([here, a], [1, -1])
+            stack += [(right[i], b), (left[i], a)]
+        return leaves
 
     def classify(self, scores, probabilities=None, classes=None, tolerance=0.0):
         """Outputs: --class (an index), and --p0, --p1 ... if there are probabilities."""
@@ -203,6 +255,9 @@ class Graph:
             elif op == "exp":
                 with np.errstate(over="ignore"):
                     y = np.exp(v[a[0]])
+            elif op == "log":
+                with np.errstate(divide="ignore"):
+                    y = np.log(v[a[0]])
             elif op == "argmax":
                 s = np.array([v[m] for m in a[1:]])
                 y = np.argmax(s >= s.max(axis=0) - a[0], axis=0).astype(float)

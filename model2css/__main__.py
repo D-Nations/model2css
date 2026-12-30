@@ -33,12 +33,16 @@ def main(args=None):
     p.add_argument("--classes", type=lambda s: s.split(","), help="the names of the classes: a,b,c")
     p.add_argument("--digits", type=int, help="round the weights of each layer to this number of digits")
     p.add_argument("--regression", action="store_true", help="the ONNX outputs are not class scores")
+    p.add_argument("--output", help="the name of the ONNX output, if there is more than one")
+    p.add_argument("--fix", action="append", default=[], metavar="NAME=VALUE",
+                   help="give an ONNX input a value that does not change")
     p.add_argument("--selector", default=".model")
     p.add_argument("--prefix", default="", help="text before each property name")
     a = p.parse_args(args)
     try:
         c = compile_model(load(a.model), data=read_csv(a.data) if a.data else None, classes=a.classes,
-                          digits=a.digits, regression=a.regression, selector=a.selector, prefix=a.prefix)
+                          digits=a.digits, regression=a.regression, output=a.output,
+                          fixed={k: float(v) for k, v in (f.split("=") for f in a.fix)}, selector=a.selector, prefix=a.prefix)
         css = c.css()
         with open(a.out, "w", encoding="utf-8") as f:
             f.write(css)

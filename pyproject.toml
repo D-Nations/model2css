@@ -15,7 +15,7 @@ dependencies = ["numpy>=2"]
 [project.optional-dependencies]
 sklearn = ["scikit-learn>=1.5"]
 onnx = ["onnx>=1.16"]
-test = ["pytest", "playwright", "scikit-learn>=1.5", "onnx>=1.16", "onnxruntime"]
+test = ["pytest", "playwright", "scikit-learn>=1.5", "onnx>=1.16", "onnxruntime", "selenium", "skl2onnx"]
 
 [project.scripts]
 model2css = "model2css.__main__:main"

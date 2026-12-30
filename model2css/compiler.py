@@ -3,7 +3,7 @@ import pathlib
 from dataclasses import dataclass
 
 from .css import Writer
-from .graph import Graph, Unsupported
+from .graph import Graph, Number, Unsupported
 
 
 @dataclass
@@ -42,19 +42,21 @@ def comment(text):
 
 
 def compile_model(model, *, features=None, data=None, classes=None, digits=None,
-                  regression=False, selector=".model", prefix=""):
+                  regression=False, output=None, fixed=None, selector=".model", prefix=""):
     """Compile a trained scikit-learn model, or the path of an ONNX file.
 
-    features: a list of Number and Category objects, for the names and the sliders.
+    features: a list of names, or of Number and Category objects, for the names and the sliders.
     data: example rows. The compiler gets the slider limits from them.
     classes: the names of the classes, if the model does not have them.
     digits: round the weights of each neural network or linear layer to this number of digits.
     regression: the outputs of the ONNX model are not class scores.
+    output: the name of the ONNX output, if the model has more than one.
+    fixed: values for ONNX inputs that do not change: {"action_masks": 1}.
     prefix: text before each property name. Use it for two models on one page.
     """
     if isinstance(model, (str, pathlib.Path)):
         from .from_onnx import from_onnx
-        g = from_onnx(model, digits, classes, regression)
+        g = from_onnx(model, digits, classes, regression, output, fixed)
     else:
         from .from_sklearn import from_sklearn
         g = from_sklearn(model, digits)
@@ -63,6 +65,7 @@ def compile_model(model, *, features=None, data=None, classes=None, digits=None,
                 raise Unsupported("The number of class names is not correct for this model.")
             g.classes = [str(c) for c in classes]
     if features is not None:
+        features = [Number(s) if isinstance(s, str) else s for s in features]
         if len(features) != g.n_inputs:
             raise Unsupported(f"The model has {g.n_inputs} inputs, but there are {len(features)} features.")
         for new, old in zip(features, g.inputs):

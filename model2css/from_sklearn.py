@@ -1,20 +1,7 @@
 """Change a trained scikit-learn model to a Graph."""
 import numpy as np
 
-from .graph import Category, Graph, Number, Unsupported, tensor
-
-TIE = 1e-9  # Averages of trees are often equal, but not in the last digits.
-
-
-def threshold(t):
-    """scikit-learn changes x to float32 before it calculates x <= t. This number, a little
-    less than half of the distance to the next float32, gives the same result for
-    a browser that uses float64 and for a browser that uses float32."""
-    low = np.float32(t)
-    if low > t:
-        low = np.nextafter(low, np.float32(-np.inf))
-    return float(low) + 0.49 * (float(np.nextafter(low, np.float32(np.inf))) - float(low))
-
+from .graph import TIE, Category, Graph, Number, Unsupported, tensor
 
 class Importer:
     def __init__(self, digits=None):
@@ -97,30 +84,12 @@ class Importer:
 
     # Trees
 
-    def tree(self, tree, x):
-        """Gives [(node that is 1 in this leaf and 0 in all others, leaf number)]."""
-        g, leaves = self.g, []
-        stack = [(0, None)]
-        while stack:
-            i, here = stack.pop()
-            left, right = tree.children_left[i], tree.children_right[i]
-            if left == -1:
-                leaves.append((g.const(1) if here is None else here, i))
-                continue
-            yes = g.le(x[tree.feature[i]], threshold(tree.threshold[i]))
-            if here is None:
-                a, b = yes, g.linear([yes], [-1], 1)
-            else:
-                a = g.mul(here, yes)
-                b = g.linear([here, a], [1, -1])
-            stack += [(right, b), (left, a)]
-        return leaves
-
     def forest(self, trees, x, scale, base):
         """The sum of the trees. trees: [(tree, values of its nodes (nodes, outputs), first output)]"""
         terms = [([], []) for _ in base]
         for tree, values, first in trees:
-            for node, leaf in self.tree(tree, x):
+            for node, leaf in self.g.tree(x, tree.children_left, tree.children_right, tree.feature,
+                                             tree.threshold):
                 for k, v in enumerate(values[leaf]):
                     if v:
                         terms[first + k][0].append(node)
