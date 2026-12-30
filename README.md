@@ -100,7 +100,26 @@ compiler, and not of the accuracy of the models. A "-" means that the column is 
 
 The models come from [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents) (Apache 2.0),
 [hls4ml example-models](https://github.com/fastmachinelearning/example-models) (no license file) and
-[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). They are not in this repository.
+[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). The model files are not in this repository.
+
+## Two games
+
+![The agent tilts its head to balance the ball while the player pushes it](examples/ball/screenshot.png)
+
+`examples/ball/index.html` is a game against the "3DBall" agent of Unity ML-Agents. The agent
+balances a ball. You have 60 seconds to push off as many balls as you can, and each ball is heavier
+than the last one. CSS calculates the network (18,185 multiplications, 10 times a second), the
+movement of the ball, the time and the score. There is no JavaScript.
+
+CSS has no loop, so the page makes one: the position of an element contains a number, a view timeline
+changes this position back to a number, and the next position is calculated from it.
+`examples/ball/build.py` explains this.
+
+`examples/basic/index.html` is the "Basic" game of Unity ML-Agents. The trained agent moves a cube
+to one of two goals. The selected radio button is the state of the game, and the network selects
+which "Next step" label you can click.
+
+![The agent moves a cube to the far goal](examples/basic/screenshot.png)
 
 ## Tests
 
@@ -133,4 +152,6 @@ correct). The CSS is 10.8 MB, and one calculation takes approximately 0.35 secon
 ## License
 
 [MIT](LICENSE). The MNIST network in `examples/mnist` is from the ONNX Model Zoo, and its license is
-[Apache 2.0](examples/mnist/LICENSE).
+[Apache 2.0](examples/mnist/LICENSE). The networks in `examples/ball/index.html` and
+`examples/basic/index.html` are from Unity ML-Agents, and their license is also
+[Apache 2.0](examples/ball/MODEL-LICENSE.md).
