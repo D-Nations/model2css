@@ -7,7 +7,7 @@ import pytest
 PAGE = pathlib.Path(__file__).parent.parent / "examples/ball/index.html"
 STATE = """() => {
   const css = getComputedStyle(document.querySelector('.state'));
-  return Object.fromEntries(['time', 'x', 'z', 'vx', 'over', 'air', 'best', 'score', 'fall'].map(n => [n, Math.round(1e4 * css.getPropertyValue('--' + n)) / 1e4]));
+  return Object.fromEntries(['time', 'x', 'z', 'vx', 'over', 'air', 'best', 'score', 'fall', 'plate-x', 'plate-z'].map(n => [n, Math.round(1e4 * css.getPropertyValue('--' + n)) / 1e4]));
 }"""
 
 
@@ -87,17 +87,20 @@ def test_a_long_push_is_not_sufficient(player):
 
 def test_a_full_game(player):
     """Push in the direction of the movement, and wait when there is no air."""
-    rest, falls, start = False, [], time.time()
+    rest, falls, edges, start = False, [], [], time.time()
     while (s := player.state())["time"] < 60 and time.time() - start < 75:
         rest = s["air"] < .5 if rest else s["air"] < .03
         player.press(None if rest or s["fall"] else "right" if s["vx"] > 0 else "left")
         if s["score"] > len(falls):
             falls.append(round(s["time"], 1))
+        if s["over"] == 0:
+            edges.append(max(abs(s["plate-x"]), abs(s["plate-z"])))
     player.press("left")
     time.sleep(1.5)
     end = player.state()
-    print(falls)
-    assert end["time"] == 60 and end["score"] == end["best"] == len(falls) >= 4
+    print(falls, max(edges))
+    assert 2.2 < max(edges) < 2.6  # the ball falls at the drawn edge (2.5), or one step after it
+    assert end["time"] == 60 and end["score"] == end["best"] == len(falls) >= 3
     assert end["air"] > s["air"] or end["air"] == 1  # you cannot push after the end
     player.click("again")
     new = player.state()

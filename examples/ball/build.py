@@ -39,6 +39,8 @@ TILT = 2 * math.asin(.25)  # the largest angle in the original game
 SPEED = math.radians(100)  # 2 degrees for each step of 0.02 seconds
 ROLL = 9.81 * 5 / 7        # a solid ball that rolls on a slope
 
+EDGE = 2.5                 # half of the width of the head. page.html draws the head with this size.
+
 
 def step(x):
     """1 if x is more than 0, else 0"""
@@ -59,7 +61,7 @@ STATE = {
     "vz": (-15, 15, 0, f"$vz + (var(--push-z)*var(--blow)*var(--on) + {ROLL}*sin($tilt-x)*cos($tilt-x))*var(--go)"),
     "x": (-20, 20, .8, "$x + @vx*var(--roll)"),
     "z": (-20, 20, -.6, "$z + @vz*var(--roll)"),
-    "over": (0, 1, 0, f"max($over,{step('max($x,-1*$x,$z,-1*$z) - 3')})"),
+    "over": (0, 1, 0, f"max($over,{step(f'max(var(--plate-x),-1*var(--plate-x),var(--plate-z),-1*var(--plate-z)) - {EDGE}')})"),
     "fall": (-.5, 1.5, -.5, "min(1.5*$over,$fall + var(--dt))"),
     "air": (0, 1, 1, "max(0,min(1,$air + (.7*(1 - var(--hold)) - var(--on))*var(--dt)/.7))"),
     "time": (0, 60, 0, "min(60,$time + var(--started)*var(--dt))"),

@@ -6,6 +6,8 @@
 <meta name="claude:search" content="A 3D game in CSS with no JavaScript. A trained neural network tilts its blue head to balance a ball. You push the ball with four air buttons and try to make it fall. You have 60 seconds, and each ball is heavier than the last one.">
 <style>
 @property --clock-hand { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --plate-x { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --plate-z { syntax: "<number>"; inherits: true; initial-value: 0 }
 @property --dt { syntax: "<number>"; inherits: true; initial-value: 0 }
 @property --go { syntax: "<number>"; inherits: true; initial-value: 0 }
 @property --on { syntax: "<number>"; inherits: true; initial-value: 0 }
@@ -21,8 +23,10 @@
 .model { --x0: sin(var(--seen-tilt-z)/2); --x1: sin(var(--seen-tilt-x)/2); --x2: var(--seen-x); --x4: var(--seen-z); --x5: var(--seen-vx); --x7: var(--seen-vz);
   --x3: calc(3 + var(--seen-x)*tan(var(--seen-tilt-z)) - var(--seen-z)*tan(var(--seen-tilt-x)));
   --x6: calc(var(--seen-vx)*tan(var(--seen-tilt-z)) - var(--seen-vz)*tan(var(--seen-tilt-x))) }
-/* The blow of the air. Each ball is 12% heavier than the last one. */
-.state { --push-x: 0; --push-z: 0; --round-now: 0; --blow: max(2.4, 5*pow(.88, var(--score))) }
+/* The position of the ball on the plate. The plate turns around the center of its top. */
+.state { --plate-x: calc(var(--x)/cos(var(--tilt-z))); --plate-z: calc(var(--z)/cos(var(--tilt-x))) }
+/* The blow of the air. Each ball is 9% heavier than the last one. */
+.state { --push-x: 0; --push-z: 0; --round-now: 0; --blow: max(2, 3.8*pow(.91, var(--score))) }
 .game:has(#again:checked) .state { --round-now: 1 }
 .game:has(#left:active) .state { --push-x: -1 }
 .game:has(#right:active) .state { --push-x: 1 }
@@ -65,8 +69,8 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); line-height: 1.1; margin-block: 0; p
 .scene { position: relative; height: min(27rem, 62vh); min-height: 20rem; overflow: hidden; background: linear-gradient(var(--sky) 62%, var(--floor) 62%); --u: 2.3rem; perspective: 60rem; perspective-origin: 50% 10% }
 .scene * { position: absolute; transform-style: preserve-3d }
 .world { left: 50%; top: 62%; transform: rotateX(-24deg) }
-.head { transform: rotateZ(calc(-1rad*var(--tilt-z))) rotateX(calc(1rad*var(--tilt-x))) }
-.face { width: calc(5*var(--u)); height: calc(5*var(--u)); left: calc(-2.5*var(--u)); top: calc(-2.5*var(--u)); backface-visibility: hidden; border-radius: .3rem }
+.head { transform: translateY(calc(-2.5*var(--u))) rotateZ(calc(-1rad*var(--tilt-z))) rotateX(calc(1rad*var(--tilt-x))) translateY(calc(2.5*var(--u))) }
+.face { width: calc(5*var(--u)); height: calc(5*var(--u)); left: calc(-2.5*var(--u)); top: calc(-2.5*var(--u)); backface-visibility: hidden }
 .front { transform: translateZ(calc(2.5*var(--u))); background: var(--blue) }
 .right { transform: rotateY(90deg) translateZ(calc(2.5*var(--u))); background: #2456bd }
 .left { transform: rotateY(-90deg) translateZ(calc(2.5*var(--u))); background: #2456bd }
@@ -75,11 +79,11 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); line-height: 1.1; margin-block: 0; p
 .eye::after { content: ""; position: absolute; width: 45%; height: 45%; border-radius: 50%; background: #14213d; left: calc(27% + 9%*max(-3, min(3, var(--x)))); top: calc(20% - 5%*max(-3, min(3, var(--z)))) }
 .eye.a { left: 18% } .eye.b { right: 18% }
 .mouth { left: 30%; width: 40%; top: 70%; height: calc(6% + 12%*var(--over)); border-radius: 1rem; background: #14213d }
-.shade { width: calc(1.1*var(--u)); height: calc(1.1*var(--u)); --h: calc(3 + var(--x)*tan(var(--tilt-z)) - var(--z)*tan(var(--tilt-x)));
-  left: calc(50% + (var(--x)*cos(var(--tilt-z)) + var(--h)*sin(var(--tilt-z)) - .55)*var(--u)); top: calc(50% - (var(--z)*cos(var(--tilt-x)) - var(--h)*sin(var(--tilt-x)) + .55)*var(--u)); border-radius: 50%; background: radial-gradient(#14213d99, #14213d00 70%); opacity: calc((1 - var(--over))*(1 + 2*min(0, var(--fall)))) }
-.ball { width: calc(1.1*var(--u)); height: calc(1.1*var(--u)); left: calc(-.55*var(--u)); top: calc(-.55*var(--u)); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, hsl(calc(340 + 47*var(--score)) 90% 80%) 25%, hsl(calc(340 + 47*var(--score)) 65% 48%) 70%);
-  --y: calc(3.2 + min(1, 1 - var(--over))*(var(--x)*tan(var(--tilt-z)) - var(--z)*tan(var(--tilt-x))) - 9*max(0, var(--fall))*var(--fall) + 14*max(0, -1*var(--fall))*max(0, -1*var(--fall)));
-  transform: translate3d(calc(var(--x)*var(--u)), calc(-1*var(--y)*var(--u)), calc(-1*var(--z)*var(--u))) rotateX(24deg) }
+.shade { width: calc(1.1*var(--u)); height: calc(1.1*var(--u)); left: calc(50% + (var(--plate-x) - .55)*var(--u)); top: calc(50% - (var(--plate-z) + .55)*var(--u)); border-radius: 50%; background: radial-gradient(#14213d99, #14213d00 70%); opacity: calc((1 - var(--over))*(1 + 2*min(0, var(--fall)))) }
+/* The ball is in .head, so it always touches the plate. The last three rotations turn it to the viewer. */
+.ball { width: calc(1.1*var(--u)); height: calc(1.1*var(--u)); left: calc(-.55*var(--u)); top: calc(-.55*var(--u)); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, hsl(calc(340 + 47*(var(--score) - var(--over))) 90% 80%) 25%, hsl(calc(340 + 47*(var(--score) - var(--over))) 65% 48%) 70%);
+  --y: calc(3.05 - 9*max(0, var(--fall))*var(--fall) + 14*max(0, -1*var(--fall))*max(0, -1*var(--fall)));
+  transform: translate3d(calc(var(--plate-x)*var(--u)), calc(-1*var(--y)*var(--u)), calc(-1*var(--plate-z)*var(--u))) rotateX(calc(-1rad*var(--tilt-x))) rotateZ(calc(1rad*var(--tilt-z))) rotateX(24deg) }
 .message { inset: 1rem 1rem auto; text-align: center; font-size: clamp(1.2rem, 4vw, 1.9rem); font-weight: 800; pointer-events: none }
 .start { opacity: max(0, sign(.001 - var(--time))) }
 .end { opacity: max(0, sign(var(--time) - 59.99)) }
@@ -115,8 +119,7 @@ a { color: inherit }
 <form class="game"><div class="seen"><div class="model"><div class="state">
 <div class="scene">
 <div class="world">
-<div class="head"><div class="face left"></div><div class="face right"></div><div class="face top"><div class="shade"></div></div><div class="face front"><div class="eye a"></div><div class="eye b"></div><div class="mouth"></div></div></div>
-<div class="ball"></div>
+<div class="head"><div class="face left"></div><div class="face right"></div><div class="face top"><div class="shade"></div></div><div class="face front"><div class="eye a"></div><div class="eye b"></div><div class="mouth"></div></div><div class="ball"></div></div>
 </div>
 <div class="message start">The time starts with your first push.</div>
 <div class="message end">Time! You pushed off <span class="count" style="--n: var(--score)"></span>.</div>
